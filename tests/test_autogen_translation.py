@@ -18,14 +18,9 @@ import pytest
 
 from core.languages.config import UI_LANGUAGES
 from core.verb_autogen import autogenerate_missing_verb
+from tests.autogen_payloads import valid_payload
 
-_SENTENCE = "Una frase."
-_PAYLOAD = {
-    "lemma": "parlare",
-    "morph": None,
-    "forms": {"infinitive": "parlare"},
-    "examples": [{"dst": _SENTENCE}],
-}
+_PAYLOAD = valid_payload("it", "parlare")
 
 
 def _fake_gemini(verb_lang, lemma, targets, sentences, project):
@@ -79,7 +74,7 @@ def _live_verb(fake_db, verb_id: str) -> dict:
 
 @pytest.mark.parametrize("language", ["it", "fr", "es", "en"])
 def test_generated_verb_is_translated_into_every_other_ui_language(fake_db, language: str) -> None:
-    payload = {**_PAYLOAD, "lemma": {"it": "parlare", "fr": "parler", "es": "hablar", "en": "speak"}[language]}
+    payload = valid_payload(language, {"it": "parlare", "fr": "parler", "es": "hablar", "en": "speak"}[language])
     _run_autogen(language, payload)
 
     verb = _live_verb(fake_db, f"{language}_{payload['lemma']}")
@@ -106,7 +101,7 @@ def test_translation_failure_never_blocks_promotion(fake_db) -> None:
             _run_async(autogenerate_missing_verb(language="it", query="parlare", audio_backend=object()))
 
     verb = _live_verb(fake_db, "it_parlare")
-    assert verb["forms"] == {"infinitive": "parlare"}
+    assert verb["forms"] == _PAYLOAD["forms"]
     assert "lemma_translations" not in verb
     assert "translations" not in verb["examples"][0]
 
@@ -133,7 +128,7 @@ def test_hung_translation_never_delays_publishing(fake_db, monkeypatch) -> None:
     elapsed = time.monotonic() - started
 
     verb = _live_verb(fake_db, "it_parlare")
-    assert verb["forms"] == {"infinitive": "parlare"}
+    assert verb["forms"] == _PAYLOAD["forms"]
     assert "translations" not in verb["examples"][0]
     assert elapsed < 5
 

@@ -32,7 +32,7 @@ _HE_PERSONS = ("1sg", "2msg", "2fsg", "3msg", "3fsg", "1pl", "2mpl", "2fpl", "3p
 # Shape of `forms` per language: tense -> person keys, or None for a flat string cell. Only used to
 # build a placeholder verb whose board tells us which row (section title + row label) each
 # (tense, person) path appears under, so labels follow the real board instead of a second table.
-_FORM_SHAPES: dict[str, dict[str, tuple[str, ...] | None]] = {
+FORM_SHAPES: dict[str, dict[str, tuple[str, ...] | None]] = {
     "en": {"base": None, "present_3sg": None, "gerund": None, "past": None, "past_participle": None},
     "es": {
         **{
@@ -123,6 +123,9 @@ _FORM_SHAPES: dict[str, dict[str, tuple[str, ...] | None]] = {
     },
 }
 
+# Kept for the modules and tests that import the old private name.
+_FORM_SHAPES = FORM_SHAPES
+
 
 def _humanize(key: str) -> str:
     return key.replace("_", " ").strip()
@@ -133,7 +136,7 @@ def _placeholder_board(language: str) -> Any:
     """Board of a placeholder verb whose every form cell reads "tense" / "tense.person" (None if no shape)."""
     from core.registry import get as get_plugin
 
-    shape = _FORM_SHAPES.get(language)
+    shape = FORM_SHAPES.get(language)
     if not shape:
         return None
     forms: dict[str, Any] = {}

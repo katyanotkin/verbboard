@@ -21,6 +21,7 @@ from typing import Any
 from google.api_core.exceptions import AlreadyExists
 from pydantic import BaseModel, ValidationError
 
+from core.autogen_validation import validate_generated_payload
 from core.example_targets import tag_generated_payload
 from core.gemini_client import generate_gemini_text
 from core.languages.config import STUDY_LANGUAGE_SCRIPTS
@@ -514,14 +515,18 @@ async def autogenerate_missing_verb(*, language: str, query: str, audio_backend:
             logger.info("autogen: empty forms for %s/%s, aborting write", language, query)
             return
 
+        # Cold generation has no admin review before it goes live, so every language gets a gate:
+        # Russian's aspect-aware one, the structural one (core.autogen_validation) for the rest (#147).
         if language == "ru":
             failure_reason = validate_ru_payload(lemma, parsed.morph, parsed.forms)
-            if failure_reason:
-                logger.warning("autogen: RU payload for %s/%s failed validation: %s", language, query, failure_reason)
-                await asyncio.to_thread(
-                    _write_needs_review, language=language, query=query, lemma=lemma, reason=failure_reason
-                )
-                return
+        else:
+            failure_reason = validate_generated_payload(language, lemma, parsed.forms, parsed.examples)
+        if failure_reason:
+            logger.warning("autogen: payload for %s/%s failed validation: %s", language, query, failure_reason)
+            await asyncio.to_thread(
+                _write_needs_review, language=language, query=query, lemma=lemma, reason=failure_reason
+            )
+            return
 
         # Guard against race, and against Cyrillic transliteration collisions
         # (e.g. "сесть"/"съесть" both transliterate to "ru_sest") -- fall
