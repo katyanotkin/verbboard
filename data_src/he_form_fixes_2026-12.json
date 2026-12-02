@@ -1,0 +1,455 @@
+{
+ "he_lkhzvr": [
+  {
+   "form_path": "forms.future.1sg",
+   "old": "אֶחְזוֹר",
+   "new": "אֶחֱזוֹר",
+   "reason": "pa'al ef'ol, guttural 1st radical ח (like stored he_lyzvr יַעַזְרוּ/אֶעֱזוֹר): before a vocalic suffix the hataf-patah becomes a full patah (hataf + shva cannot stand together); 1sg takes אֶ + hataf-segol",
+   "certainty": "CERTAIN"
+  },
+  {
+   "form_path": "forms.future.2fsg",
+   "old": "תַּחֲזְרִי",
+   "new": "תַּחַזְרִי",
+   "reason": "pa'al ef'ol, guttural 1st radical ח (like stored he_lyzvr יַעַזְרוּ/אֶעֱזוֹר): before a vocalic suffix the hataf-patah becomes a full patah (hataf + shva cannot stand together); 1sg takes אֶ + hataf-segol",
+   "certainty": "CERTAIN"
+  },
+  {
+   "form_path": "forms.future.2mpl",
+   "old": "תַּחֲזְרוּ",
+   "new": "תַּחַזְרוּ",
+   "reason": "pa'al ef'ol, guttural 1st radical ח (like stored he_lyzvr יַעַזְרוּ/אֶעֱזוֹר): before a vocalic suffix the hataf-patah becomes a full patah (hataf + shva cannot stand together); 1sg takes אֶ + hataf-segol",
+   "certainty": "CERTAIN"
+  },
+  {
+   "form_path": "forms.future.3pl",
+   "old": "יַחֲזְרוּ",
+   "new": "יַחַזְרוּ",
+   "reason": "pa'al ef'ol, guttural 1st radical ח (like stored he_lyzvr יַעַזְרוּ/אֶעֱזוֹר): before a vocalic suffix the hataf-patah becomes a full patah (hataf + shva cannot stand together); 1sg takes אֶ + hataf-segol",
+   "certainty": "CERTAIN"
+  },
+  {
+   "form_path": "examples.2.dst",
+   "old": null,
+   "new": "אֶחֱזוֹר אליך ברגע שאסיים את הפגישה.",
+   "reason": "sentence carries the old 1sg pointing; update together with forms.future.1sg and set target.answer to אֶחֱזוֹר (same code-point length, offsets unchanged)",
+   "certainty": "CERTAIN"
+  }
+ ],
+ "he_lzvz": [
+  {
+   "form_path": "forms.past.1sg",
+   "old": "זָזְתִּי",
+   "new": "זַזְתִּי",
+   "reason": "hollow (ע\"ו) pa'al past: 1st/2nd persons take patah, not qamats (like stored he_lqvm קַמְתִּי, he_lrvts רַצְתִּי); example 1 already has זַזְתִּי",
+   "certainty": "CERTAIN"
+  },
+  {
+   "form_path": "forms.past.2msg",
+   "old": "זָזְתָּ",
+   "new": "זַזְתָּ",
+   "reason": "hollow (ע\"ו) pa'al past: 1st/2nd persons take patah, not qamats (like stored he_lqvm קַמְתִּי, he_lrvts רַצְתִּי); example 1 already has זַזְתִּי",
+   "certainty": "CERTAIN"
+  },
+  {
+   "form_path": "forms.past.2fsg",
+   "old": "זָזְתְּ",
+   "new": "זַזְתְּ",
+   "reason": "hollow (ע\"ו) pa'al past: 1st/2nd persons take patah, not qamats (like stored he_lqvm קַמְתִּי, he_lrvts רַצְתִּי); example 1 already has זַזְתִּי",
+   "certainty": "CERTAIN"
+  },
+  {
+   "form_path": "forms.past.1pl",
+   "old": "זָזְנוּ",
+   "new": "זַזְנוּ",
+   "reason": "hollow (ע\"ו) pa'al past: 1st/2nd persons take patah, not qamats (like stored he_lqvm קַמְתִּי, he_lrvts רַצְתִּי); example 1 already has זַזְתִּי",
+   "certainty": "CERTAIN"
+  },
+  {
+   "form_path": "forms.past.2mpl",
+   "old": "זָזְתֶּם",
+   "new": "זַזְתֶּם",
+   "reason": "hollow (ע\"ו) pa'al past: 1st/2nd persons take patah, not qamats (like stored he_lqvm קַמְתִּי, he_lrvts רַצְתִּי); example 1 already has זַזְתִּי",
+   "certainty": "CERTAIN"
+  },
+  {
+   "form_path": "forms.past.2fpl",
+   "old": "זָזְתֶּן",
+   "new": "זַזְתֶּן",
+   "reason": "hollow (ע\"ו) pa'al past: 1st/2nd persons take patah, not qamats (like stored he_lqvm קַמְתִּי, he_lrvts רַצְתִּי); example 1 already has זַזְתִּי",
+   "certainty": "CERTAIN"
+  }
+ ],
+ "he_lbkhvr": [
+  {
+   "form_path": "forms.imperative.fs",
+   "old": "בִּחֲרִי",
+   "new": "בַּחֲרִי",
+   "reason": "pa'al imperative, guttural 2nd radical ח: בְּחַר + i/u suffix -> patah + hataf-patah (בַּחֲרִי, like stored he_lshavl שַׁאֲלוּ, he_lnhg נַהֲגוּ); hiriq is wrong. Example 3 already has בַּחֲרִי. Shown on the board.",
+   "certainty": "CERTAIN"
+  },
+  {
+   "form_path": "forms.imperative.mp",
+   "old": "בִּחֲרוּ",
+   "new": "בַּחֲרוּ",
+   "reason": "pa'al imperative, guttural 2nd radical ח: בְּחַר + i/u suffix -> patah + hataf-patah (בַּחֲרִי, like stored he_lshavl שַׁאֲלוּ, he_lnhg נַהֲגוּ); hiriq is wrong. Example 3 already has בַּחֲרִי. Shown on the board.",
+   "certainty": "CERTAIN"
+  }
+ ],
+ "he_lbva": [
+  {
+   "form_path": "forms.past.2msg",
+   "old": "בָּאתָּ",
+   "new": "בָּאתָ",
+   "reason": "no dagesh in ת after quiescent א (בָּאתִי, בָּאתֶם already correct in the same paradigm)",
+   "certainty": "CERTAIN"
+  },
+  {
+   "form_path": "forms.past.2fsg",
+   "old": "בָּאתְ",
+   "new": "בָּאת",
+   "reason": "final ת after quiescent א takes no shva (no consonant cluster), same as stored he_lhyvt הָיִית",
+   "certainty": "LIKELY"
+  },
+  {
+   "form_path": "forms.imperative.fp",
+   "old": "בּוֹאְנָה",
+   "new": "בֹּאנָה",
+   "reason": "fp is stored but never rendered; cf. future תָּבֹאנָה",
+   "certainty": "CERTAIN"
+  }
+ ],
+ "he_lhbya": [
+  {
+   "form_path": "forms.past.2msg",
+   "old": "הֵבֵאתָּ",
+   "new": "הֵבֵאתָ",
+   "reason": "no dagesh in ת after quiescent א (הֵבֵאתִי, הֵבֵאתֶם already correct in the same paradigm)",
+   "certainty": "CERTAIN"
+  },
+  {
+   "form_path": "forms.past.2fsg",
+   "old": "הֵבֵאתְ",
+   "new": "הֵבֵאת",
+   "reason": "final ת after quiescent א takes no shva, same as stored he_lhyvt הָיִית",
+   "certainty": "LIKELY"
+  }
+ ],
+ "he_lhypgsh": [
+  {
+   "form_path": "forms.future.1sg",
+   "old": "אֶיפָּגֵשׁ",
+   "new": "אֶפָּגֵשׁ",
+   "reason": "nif'al future 1sg: אֶ + dagesh in פ; the mater yod is written only after hiriq (תִּיפָּגֵשׁ), never after segol (cf. stored he_lhykns forms.future.1sg אֶכָּנֵס)",
+   "certainty": "CERTAIN"
+  }
+ ],
+ "he_lrkhvts": [
+  {
+   "form_path": "forms.imperative.fs",
+   "old": "רִחֲצִי",
+   "new": "רַחֲצִי",
+   "reason": "pa'al imperative, guttural 2nd radical ח: רְחַץ -> רַחֲצִי/רַחֲצוּ (same rule as בַּחֲרִי). Shown on the board.",
+   "certainty": "CERTAIN"
+  },
+  {
+   "form_path": "forms.imperative.mp",
+   "old": "רִחֲצוּ",
+   "new": "רַחֲצוּ",
+   "reason": "pa'al imperative, guttural 2nd radical ח: רְחַץ -> רַחֲצִי/רַחֲצוּ (same rule as בַּחֲרִי). Shown on the board.",
+   "certainty": "CERTAIN"
+  },
+  {
+   "form_path": "forms.future.2fpl",
+   "old": "תִּרְחֲצְנָה",
+   "new": "תִּרְחַצְנָה",
+   "reason": "hataf-patah cannot precede a consonant with shva; before -נָה the ח takes full patah (cf. stored תִּבְחַרְנָה). This row IS shown (fut_2fpl).",
+   "certainty": "CERTAIN"
+  }
+ ],
+ "he_lkhkvt": [
+  {
+   "form_path": "lemma",
+   "old": "לַחֲכוֹת",
+   "new": "לְחַכּוֹת",
+   "reason": "forms are pi'el (חִיכָּה, מְחַכֶּה, יְחַכֶּה); לַחֲכוֹת is the pa'al infinitive (literary). Pi'el infinitive of ח.כ.ה is לְחַכּוֹת",
+   "certainty": "CERTAIN"
+  },
+  {
+   "form_path": "morph.binyan",
+   "old": "פָּעַל",
+   "new": "פִּיעֵל",
+   "reason": "every stored form is pi'el; same spelling as other pi'el docs (he_ldbr)",
+   "certainty": "CERTAIN"
+  },
+  {
+   "form_path": "morph.root",
+   "old": "ח.כ.י",
+   "new": "ח.כ.ה",
+   "reason": "data convention writes final-weak roots with ה (ר.א.ה, ק.נ.ה, ע.ש.ה); ח.כ.י is not wrong, only inconsistent",
+   "certainty": "LIKELY"
+  }
+ ],
+ "he_lhyvt": [
+  {
+   "form_path": "forms.present",
+   "old": {
+    "f_sg": "הוֹוָה",
+    "m_sg": "הוֹוֶה",
+    "m_pl": "הוֹוִים",
+    "f_pl": "הוֹוֹת"
+   },
+   "new": "OWNER_DECISION",
+   "reason": "הוֹוֶה/הוֹוָה/הוֹוִים/הוֹוֹת are morphologically correct (pa'al ל\"ה participle) but literary/philosophical ('existing'); Modern Hebrew omits the copula in the present. Options: keep with a note, or show empty. Not a form error.",
+   "certainty": "UNSURE",
+   "needs_native": true
+  }
+ ],
+ "he_lytsvr": [
+  {
+   "form_path": "forms.future",
+   "old": {
+    "3msg": "יִיצֹר",
+    "3pl": "יִיצְרוּ",
+    "1sg": "אֶצֹּר",
+    "2fsg": "תִּיצְרִי",
+    "1pl": "נִיצֹר",
+    "3fsg": "תִּיצֹר",
+    "2mpl": "תִּיצְרוּ",
+    "2fpl": "תִּיצֹרְנָה",
+    "2msg": "תִּיצֹר"
+   },
+   "new": "NEEDS_NATIVE",
+   "reason": "stored paradigm mixes types: 1sg אֶצֹּר (yod assimilated) vs יִיצֹר/תִּיצֹר/נִיצֹר (yod kept), and imperative צוֹר (yod dropped). Modern usage does say both 'אצור קשר' and 'ייצור', so the mix may be the real norm; alternative uniform 1sg is אֶיצוֹר. Also defective holam (ֹ) here vs plene וֹ in the lemma; if changed, plene: יִיצוֹר, אֶצּוֹר, תִּיצוֹר, נִיצוֹר, תִּיצוֹר. Do not change without a native/Academy check.",
+   "certainty": "UNSURE",
+   "needs_native": true
+  }
+ ],
+ "he_lttkhvn": [
+  {
+   "form_path": "forms.imperative.fs",
+   "old": "טִחֲנִי",
+   "new": "טַחֲנִי",
+   "reason": "(not in the issue) same guttural-2nd-radical rule as בַּחֲרִי; shown on the board",
+   "certainty": "CERTAIN"
+  },
+  {
+   "form_path": "forms.imperative.mp",
+   "old": "טִחֲנוּ",
+   "new": "טַחֲנוּ",
+   "reason": "(not in the issue) same rule; shown on the board",
+   "certainty": "CERTAIN"
+  }
+ ],
+ "he_lkhnvt": [
+  {
+   "form_path": "forms.future",
+   "old": {
+    "3pl": "יֶחֱנוּ",
+    "3msg": "יֶחֱנֶה",
+    "1sg": "אֶחֱנֶה",
+    "2fsg": "תֶּחֱנִי",
+    "1pl": "נֶחֱנֶה",
+    "3fsg": "תֶּחֱנֶה",
+    "2mpl": "תֶּחֱנוּ",
+    "2fpl": "תֶּחֱנֶינָה",
+    "2msg": "תֶּחֱנֶה"
+   },
+   "new": "NEEDS_NATIVE",
+   "reason": "(not in the issue) stored יֶחֱנֶה/תֶּחֱנֶה paradigm; I believe the standard is יַחֲנֶה/תַּחֲנֶה/אֶחֱנֶה/יַחַנוּ, but ח-initial verbs vary (יֶחֱזַק), so check before changing",
+   "certainty": "UNSURE",
+   "needs_native": true
+  }
+ ],
+ "he_lhykns": [
+  {
+   "form_path": "display_forms",
+   "old": "(whole map, no imperative key)",
+   "new": null,
+   "reason": "DELETE the field. plugin uses `display_forms or forms` wholesale, so these docs show NO imperative section on the board (verified by build_board) although forms.imperative exists and an imperative example exists; and display_forms.future.1sg is אִיכָּנֵס (wrong; forms has the correct אֶכָּנֵס)",
+   "certainty": "CERTAIN"
+  },
+  {
+   "form_path": "forms.imperative.fp",
+   "old": "הִיכָּנְסוּ",
+   "new": "הִיכָּנַסְנָה",
+   "reason": "fp is stored but never rendered; copy of mp",
+   "certainty": "CERTAIN"
+  }
+ ],
+ "he_lqkht": [
+  {
+   "form_path": "display_forms",
+   "old": "(whole map, no imperative key)",
+   "new": null,
+   "reason": "DELETE the field. plugin uses `display_forms or forms` wholesale, so these docs show NO imperative section on the board (verified by build_board) although forms.imperative exists and an imperative example exists; and display_forms future pointed יִיקַּח/תִּיקְחוּ with a mater yod + dagesh (invalid pointing) and inconsistent with its own תִּקְחִי; forms is correct",
+   "certainty": "CERTAIN"
+  }
+ ],
+ "he_ltt": [
+  {
+   "form_path": "display_forms",
+   "old": "(whole map, no imperative key)",
+   "new": null,
+   "reason": "DELETE the field. plugin uses `display_forms or forms` wholesale, so these docs show NO imperative section on the board (verified by build_board) although forms.imperative exists and an imperative example exists; and display_forms future יִיתֵּן/תִּיתְּנוּ invalid pointing, inconsistent with its own תִּתְּנִי; forms is correct",
+   "certainty": "CERTAIN"
+  }
+ ],
+ "he_ltsat": [
+  {
+   "form_path": "forms.imperative.fp",
+   "old": "צְאוּ",
+   "new": "צֶאנָה",
+   "reason": "fp is stored but never rendered; copy of mp; cf. future תֵּצֶאנָה",
+   "certainty": "CERTAIN"
+  }
+ ],
+ "he_lnsy": [
+  {
+   "form_path": "forms.imperative.fp",
+   "old": "סְעְנָה",
+   "new": "סַעְנָה",
+   "reason": "fp is stored but never rendered; shva under ס impossible; cf. future תִּסַּעְנָה",
+   "certainty": "CERTAIN"
+  }
+ ],
+ "he_lybvd": [
+  {
+   "form_path": "forms.imperative.fp",
+   "old": "עְבֹּדְנָה",
+   "new": "עֲבֹדְנָה",
+   "reason": "fp is stored but never rendered; guttural ע takes hataf-patah, not shva",
+   "certainty": "CERTAIN"
+  }
+ ],
+ "he_lybvr": [
+  {
+   "form_path": "forms.imperative.fp",
+   "old": "עְבֹרְנָה",
+   "new": "עֲבֹרְנָה",
+   "reason": "fp is stored but never rendered; guttural ע takes hataf-patah",
+   "certainty": "CERTAIN"
+  }
+ ],
+ "he_lyzvb": [
+  {
+   "form_path": "forms.imperative.fp",
+   "old": "עְזוֹבְנָה",
+   "new": "עֲזֹבְנָה",
+   "reason": "fp is stored but never rendered; guttural ע takes hataf-patah",
+   "certainty": "CERTAIN"
+  }
+ ],
+ "he_lyzvr": [
+  {
+   "form_path": "forms.imperative.fp",
+   "old": "עְזֹרְנָה",
+   "new": "עֲזֹרְנָה",
+   "reason": "fp is stored but never rendered; guttural ע takes hataf-patah",
+   "certainty": "CERTAIN"
+  }
+ ],
+ "he_lhgyy": [
+  {
+   "form_path": "forms.imperative.fp",
+   "old": "הַגֵּעְנָה",
+   "new": "הַגַּעְנָה",
+   "reason": "never rendered; final ע keeps patah, matches stored future תַּגַּעְנָה",
+   "certainty": "LIKELY"
+  }
+ ],
+ "he_lhpryy": [
+  {
+   "form_path": "forms.imperative.fp",
+   "old": "הַפְרֵעְנָה",
+   "new": "הַפְרַעְנָה",
+   "reason": "never rendered; final ע keeps patah, matches stored future תַּפְרַעְנָה",
+   "certainty": "LIKELY"
+  }
+ ],
+ "he_lshkhq": [
+  {
+   "form_path": "morph.root",
+   "old": "ש.ח.ק",
+   "new": "שׂ.ח.ק",
+   "reason": "sin dot, as other roots carry shin/sin dots (ב.ק.שׁ); forms all verified correct pi'el",
+   "certainty": "LIKELY"
+  },
+  {
+   "form_path": "examples.2.dst",
+   "old": null,
+   "new": "היא שִׂחֲקָה את התפקיד הראשי בהצגה של בית הספר.",
+   "reason": "'במחזה בית הספרי' is ungrammatical (needs הַבֵּית-סִפְרִי); translations unchanged",
+   "certainty": "LIKELY"
+  }
+ ],
+ "examples": {
+  "he_lhtkvn": [
+   {
+    "keep": 0
+   },
+   {
+    "keep": 1
+   },
+   {
+    "keep": 2
+   },
+   {
+    "keep": 3
+   },
+   {
+    "keep": 4
+   },
+   {
+    "dst": "בפעם הבאה שאגיד סליחה, אֶתְכַּוֵּן לזה באמת.",
+    "form": "future.1sg",
+    "tr": {
+     "en": "Next time I say sorry, I'll really mean it.",
+     "es": "La próxima vez que pida perdón, lo diré de verdad.",
+     "ru": "В следующий раз, когда я извинюсь, я скажу это искренне."
+    }
+   },
+   {
+    "dst": "כשאת מתנצלת, הִתְכַּוְּנִי לזה באמת.",
+    "form": "imperative.fs",
+    "needs_native": true,
+    "note": "fs chosen because ms הִתְכַּוֵּן = past 3msg and mp הִתְכַּוְּנוּ = past 3pl (shared surface forms would block tagging). Spoken Hebrew usually says תִּתְכַּוְּנִי; if a native finds the imperative unnatural, drop this entry and consider imperative {} like he_lrtsvt. Remove the needs_native/note keys before running the tool.",
+    "tr": {
+     "en": "When you apologize, really mean it.",
+     "es": "Cuando pidas perdón, dilo de verdad.",
+     "ru": "Когда извиняешься, говори это искренне."
+    }
+   }
+  ]
+ },
+ "lemma_pointing": {
+  "he_lakvl": "לֶאֱכוֹל",
+  "he_lbqsh": "לְבַקֵּשׁ",
+  "he_lbva": "לָבוֹא",
+  "he_ldbr": "לְדַבֵּר",
+  "he_ldyt": "לָדַעַת",
+  "he_lhbya": "לְהָבִיא",
+  "he_lhbyn": "לְהָבִין",
+  "he_lhtkhyl": "לְהַתְחִיל",
+  "he_lhtlbsh": "לְהִתְלַבֵּשׁ",
+  "he_lhtpll": "לְהִתְפַּלֵּל",
+  "he_lhtqrb": "לְהִתְקָרֵב",
+  "he_lhykns": "לְהִיכָּנֵס",
+  "he_lktvb": "לִכְתּוֹב",
+  "he_llkt": "לָלֶכֶת",
+  "he_lqkht": "לָקַחַת",
+  "he_lravt": "לִרְאוֹת",
+  "he_lshlm": "לְשַׁלֵּם",
+  "he_lspr": "לְסַפֵּר",
+  "he_ltqn": "לְתַקֵּן",
+  "he_ltt": "לָתֵת",
+  "he_lvvtr": "לְוַתֵּר",
+  "he_lkhkvt": "לְחַכּוֹת"
+ },
+ "_notes": {
+  "he_lgdvl": "verified correct: present גָּדֵל/גְּדֵלָה/גְּדֵלִים/גְּדֵלוֹת, past, future יִגְדַּל, imperative; no change",
+  "he_lshkhq": "forms verified correct pi'el; only root dot and one example",
+  "he_lhtkvn": "forms verified correct (incl. תִּתְכַּוֵּנָּה, הִתְכַּוַּנּוּ)",
+  "lemma_pointing": "21 docs store `lemma` unpointed but all have a pointed `display_lemma`, which every learner-facing path uses (render, /verbs, VOTD, fill). Not visible to learners; copying display_lemma into lemma is cosmetic. The issue's count of 8 is out of date."
+ }
+}
