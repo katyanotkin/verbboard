@@ -32,6 +32,7 @@ from dotenv import load_dotenv
 load_dotenv(override=True)
 
 from google.api_core.exceptions import FailedPrecondition  # noqa: E402
+from google.cloud import firestore  # noqa: E402
 
 from core.example_targets import validate_target  # noqa: E402
 from core.storage.firestore_db import get_db  # noqa: E402
@@ -107,6 +108,15 @@ def apply_fixes(doc: dict[str, Any], entries: list[dict[str, Any]], include_like
     return new_doc, log
 
 
+def changed_fields(old_doc: dict[str, Any], new_doc: dict[str, Any]) -> dict[str, Any]:
+    """Top-level fields to send to update(): changed values, DELETE_FIELD for removed keys."""
+    fields: dict[str, Any] = {key: value for key, value in new_doc.items() if old_doc.get(key) != value}
+    for key in old_doc:
+        if key not in new_doc:
+            fields[key] = firestore.DELETE_FIELD
+    return fields
+
+
 def _answer_from(doc: dict[str, Any], target: dict[str, Any], fallback: str | None) -> str | None:
     """New answer for a target = the (already fixed or about to be) stored form of its cell."""
     tense, person = target.get("tense"), target.get("person")
@@ -159,7 +169,10 @@ def main() -> None:
         changed += 1
         if args.execute:
             try:
-                ref.set(new_doc, option=db.write_option(last_update_time=snapshot.update_time))
+                ref.update(
+                    changed_fields(doc, new_doc),
+                    option=db.write_option(last_update_time=snapshot.update_time),
+                )
             except FailedPrecondition:
                 logger.error("%s: changed since read, skipped", verb_id)
                 failed += 1

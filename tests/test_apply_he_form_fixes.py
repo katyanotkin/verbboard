@@ -55,3 +55,13 @@ def test_likely_and_unsure_need_flag_or_never() -> None:
 def test_display_forms_deleted() -> None:
     new_doc, _ = apply_fixes(_doc(), [_entry("display_forms", "(map)", None)], include_likely=False)
     assert "display_forms" not in new_doc
+
+
+def test_changed_fields_sends_only_changes_and_deletes() -> None:
+    from google.cloud import firestore
+
+    from tools.apply_he_form_fixes import changed_fields
+
+    old = {"a": 1, "b": {"x": 1}, "gone": 1}
+    new = {"a": 1, "b": {"x": 2}}
+    assert changed_fields(old, new) == {"b": {"x": 2}, "gone": firestore.DELETE_FIELD}
