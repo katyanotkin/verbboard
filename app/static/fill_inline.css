@@ -233,3 +233,32 @@
   outline: 2px solid var(--color-navy);
   outline-offset: 2px;
 }
+
+/* "Test yourself" card above the Examples heading (#154). */
+.fill-test-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--fill-accent-border);
+  border-radius: 8px;
+}
+
+.fill-test-card[hidden] {
+  display: none;
+}
+
+.fill-test-card-text {
+  flex: 1 1 200px;
+  margin: 0;
+  font-weight: 600;
+}
+
+.fill-test-card-btn {
+  min-block-size: 44px;
+  padding-inline: 18px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}

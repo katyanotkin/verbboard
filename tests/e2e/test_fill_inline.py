@@ -67,7 +67,18 @@ Object.defineProperty(window, 'FIREBASE_WEB_CONFIG', {
 _EMBEDDED_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Instagram 300.0"
 
 
-def _open(browser, base, *, query="", ui="en", user=_FAKE_USER, viewport=None, user_agent=None, firebase_config=True):
+def _open(
+    browser,
+    base,
+    *,
+    query="",
+    ui="en",
+    user=_FAKE_USER,
+    viewport=None,
+    user_agent=None,
+    firebase_config=True,
+    gate=False,
+):
     """Open /learn. Defaults to a signed-in user; pass user=None for an anonymous visitor."""
     options = {}
     if viewport:
@@ -87,6 +98,14 @@ def _open(browser, base, *, query="", ui="en", user=_FAKE_USER, viewport=None, u
         sessions.append({"auth": route.request.headers.get("authorization"), "body": route.request.post_data_json})
         route.fulfill(status=200, content_type="application/json", body="{}")
 
+    def _with_gate(route):
+        # FILL_REQUIRES_SIGN_IN is a server setting; render it into the page like the server would.
+        response = route.fetch()
+        body = response.text().replace("id='fill-toggle'", "id='fill-toggle' data-fill-gate='1'", 1)
+        route.fulfill(response=response, body=body)
+
+    if gate:
+        ctx.route("**/learn?**", _with_gate)
     ctx.route("**/api/analytics/**", _analytics)
     ctx.route("**/api/progress/**", lambda r: r.fulfill(status=200, content_type="application/json", body="{}"))
     ctx.route("**/api/progress/fill_session", _fill_session)
@@ -281,7 +300,7 @@ def _stub_sign_in(page):
 
 
 def test_anonymous_tap_shows_gate_not_fill_mode(browser, live_server_url):
-    ctx, page, _, _ = _open(browser, live_server_url, user=None)
+    ctx, page, _, _ = _open(browser, live_server_url, gate=True, user=None)
     try:
         assert page.locator("#fill-toggle-wrap .help-hint-trigger").is_visible()
         _stub_sign_in(page)
@@ -301,7 +320,7 @@ def test_anonymous_tap_shows_gate_not_fill_mode(browser, live_server_url):
 
 
 def test_anonymous_mode_fill_url_shows_gate_and_no_inputs(browser, live_server_url):
-    ctx, page, _, _ = _open(browser, live_server_url, query="&mode=fill", user=None)
+    ctx, page, _, _ = _open(browser, live_server_url, gate=True, query="&mode=fill", user=None)
     try:
         page.locator("#fill-gate").wait_for(state="visible")
         assert page.locator(".fill-inline-input").count() == 0
@@ -311,7 +330,7 @@ def test_anonymous_mode_fill_url_shows_gate_and_no_inputs(browser, live_server_u
 
 
 def test_anonymous_gate_375px_no_horizontal_scroll(browser, live_server_url):
-    ctx, page, _, _ = _open(browser, live_server_url, user=None, viewport={"width": 375, "height": 800})
+    ctx, page, _, _ = _open(browser, live_server_url, gate=True, user=None, viewport={"width": 375, "height": 800})
     try:
         page.click("#fill-toggle")
         page.locator("#fill-gate").wait_for(state="visible")
@@ -323,7 +342,7 @@ def test_anonymous_gate_375px_no_horizontal_scroll(browser, live_server_url):
 
 
 def test_signing_in_after_gate_starts_fill_mode(browser, live_server_url):
-    ctx, page, _, _ = _open(browser, live_server_url, user=None)
+    ctx, page, _, _ = _open(browser, live_server_url, gate=True, user=None)
     try:
         page.click("#fill-toggle")
         page.locator("#fill-gate").wait_for(state="visible")
@@ -348,7 +367,7 @@ def test_hydrated_event_without_gate_does_not_enter_fill_mode(browser, live_serv
 
 
 def test_embedded_browser_fails_open(browser, live_server_url):
-    ctx, page, _, _ = _open(browser, live_server_url, user=None, user_agent=_EMBEDDED_UA)
+    ctx, page, _, _ = _open(browser, live_server_url, gate=True, user=None, user_agent=_EMBEDDED_UA)
     try:
         page.click("#fill-toggle")
         page.wait_for_selector(".fill-inline-input")
@@ -359,7 +378,7 @@ def test_embedded_browser_fails_open(browser, live_server_url):
 
 
 def test_missing_firebase_config_fails_open(browser, live_server_url):
-    ctx, page, _, _ = _open(browser, live_server_url, user=None, firebase_config=False)
+    ctx, page, _, _ = _open(browser, live_server_url, gate=True, user=None, firebase_config=False)
     try:
         page.click("#fill-toggle")
         page.wait_for_selector(".fill-inline-input")
@@ -416,5 +435,83 @@ def test_feedback_and_controls_follow_ui_language_direction(browser, live_server
         row.locator(".fill-inline-input").fill("abrió")
         row.locator(".fill-check-btn").click()
         assert row.locator(".fill-feedback").get_attribute("dir") == expected
+    finally:
+        ctx.close()
+
+
+# ---- "Test yourself" card and ungated fill for anonymous visitors (#154) ---------------------------
+
+
+def _play_first_audio(page):
+    page.evaluate("document.querySelector('audio').dispatchEvent(new Event('play'))")
+
+
+def test_card_appears_after_first_audio_play_and_beacons_once(browser, live_server_url):
+    ctx, page, beacons, _ = _open(browser, live_server_url, user=None)
+    try:
+        assert page.locator(".fill-test-card").count() == 0
+        _play_first_audio(page)
+        page.locator(".fill-test-card").wait_for(state="visible")
+        _play_first_audio(page)
+        assert page.locator(".fill-test-card").count() == 1
+        shown = [b for b in beacons if "test_card_shown" in b]
+        assert len(shown) == 1
+    finally:
+        ctx.close()
+
+
+def test_anonymous_can_enter_fill_mode_from_the_card_without_a_gate(browser, live_server_url):
+    ctx, page, beacons, _ = _open(browser, live_server_url, user=None)
+    try:
+        _play_first_audio(page)
+        page.locator(".fill-test-card-btn").click()
+        page.wait_for_selector(".fill-inline-input")
+        assert page.get_attribute("#fill-toggle", "aria-pressed") == "true"
+        assert page.locator("#fill-gate").count() == 0 or page.locator("#fill-gate").is_hidden()
+        assert page.locator(".fill-test-card").is_hidden()
+        assert any("test_card_tapped" in b for b in beacons)
+    finally:
+        ctx.close()
+
+
+def test_toggle_is_ungated_for_anonymous_by_default(browser, live_server_url):
+    ctx, page, _, _ = _open(browser, live_server_url, user=None)
+    try:
+        page.click("#fill-toggle")
+        page.wait_for_selector(".fill-inline-input")
+        assert page.get_attribute("#fill-toggle", "aria-pressed") == "true"
+    finally:
+        ctx.close()
+
+
+def test_save_prompt_after_three_anonymous_answers_only(browser, live_server_url):
+    ctx, page, _, _ = _open(browser, live_server_url, user=None)
+    try:
+        _stub_sign_in(page)
+        page.click("#fill-toggle")
+        page.wait_for_selector(".fill-inline-input")
+        for index in range(3):
+            assert page.locator("#fill-gate").count() == 0 or page.locator("#fill-gate").is_hidden()
+            row = _row(page, index)
+            row.locator(".fill-inline-input").fill("x")
+            row.locator("button", has_text="Check").click()
+        gate = page.locator("#fill-gate")
+        gate.wait_for(state="visible")
+        assert "save your progress" in gate.inner_text().lower()
+    finally:
+        ctx.close()
+
+
+def test_signed_in_user_gets_no_save_prompt(browser, live_server_url):
+    ctx, page, _, _ = _open(browser, live_server_url)
+    try:
+        page.click("#fill-toggle")
+        page.wait_for_selector(".fill-inline-input")
+        for index in range(3):
+            row = _row(page, index)
+            row.locator(".fill-inline-input").fill("x")
+            row.locator("button", has_text="Check").click()
+        page.wait_for_timeout(300)
+        assert page.locator("#fill-gate").count() == 0 or page.locator("#fill-gate").is_hidden()
     finally:
         ctx.close()

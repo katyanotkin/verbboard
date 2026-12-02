@@ -26,6 +26,7 @@ from core.paths import TEMPLATES_DIR
 from core.pronouns import PRONOUN_PERSONS, PRONOUNS
 from core.safe_return import safe_return_to as _safe_return_to
 from core.seo_meta import breadcrumb_jsonld, jsonld_script_json, learn_meta
+from core.settings import load_settings
 from core.share_service import (
     OG_IMAGE_HEIGHT,
     OG_IMAGE_WIDTH,
@@ -294,6 +295,7 @@ def render_board_html(
         and fill_inline_available(board.language)
         and verb_has_fill_items(board.verb)
     )
+    fill_gate_attribute = "data-fill-gate='1' " if fill_inline_on and load_settings().fill_requires_sign_in else ""
     fill_strings = get_strings(ui_lang) if fill_inline_on else {}
     fill_fallback_strings = get_strings("en") if fill_inline_on else {}
 
@@ -470,6 +472,9 @@ def render_board_html(
             "board.fill_show": ui.get("board.fill_show", "Show answer"),
             "board.fill_gate": ui.get("board.fill_gate", "Signing in with Google is free and required for this mode."),
             "board.fill_gate_btn": ui.get("board.fill_gate_btn", "Sign in with Google"),
+            "board.test_card_text": ui.get("board.test_card_text", "Test yourself on this verb"),
+            "board.test_card_btn": ui.get("board.test_card_btn", "Fill in a sentence"),
+            "board.fill_save": ui.get("board.fill_save", "Sign in with Google to save your progress."),
             "fill.correct": ui.get("fill.correct", "Correct!"),
             "fill.correct_accent": ui.get("fill.correct_accent", "Correct, note the accent: {answer}"),
             "fill.wrong": ui.get("fill.wrong", "Not quite."),
@@ -488,7 +493,7 @@ def render_board_html(
         fill_toggle_html = (
             f"<span class='examples-toggle-wrap' id='fill-toggle-wrap' hidden>"
             f"<button type='button' id='fill-toggle' class='btn-secondary fill-toggle-btn' "
-            f"aria-pressed='false'>{FILL_TOGGLE_ICON}"
+            f"{fill_gate_attribute}aria-pressed='false'>{FILL_TOGGLE_ICON}"
             f"<span>{escape(ui.get('board.fill_toggle', 'Fill in the blank'))}</span></button>"
             f"<span class='help-hint'>"
             f"<button type='button' class='help-hint-trigger' aria-expanded='false' "

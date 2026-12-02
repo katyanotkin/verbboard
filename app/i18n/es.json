@@ -261,5 +261,8 @@
   "seo.verbs_title": "Verbos para aprender | VerbBoard",
   "seo.verbs_desc": "Explora y busca verbos por idioma. Abre cualquier verbo: todos los tiempos, ejemplos y audio.",
   "seo.about_title": "Sobre la app VerbBoard",
-  "seo.about_desc": "VerbBoard es una app para aprender idiomas a través de los verbos: tablas de conjugación, ejemplos reales, audio y práctica."
+  "seo.about_desc": "VerbBoard es una app para aprender idiomas a través de los verbos: tablas de conjugación, ejemplos reales, audio y práctica.",
+  "board.test_card_text": "Ponte a prueba con este verbo",
+  "board.test_card_btn": "Completar una frase",
+  "board.fill_save": "Inicia sesión con Google para guardar tu progreso."
 }

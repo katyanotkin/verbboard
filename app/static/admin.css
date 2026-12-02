@@ -315,6 +315,7 @@ h1 { margin: 0 0 16px; font-size: 18px; font-weight: 600; letter-spacing: -0.3px
 .btn-regen-ex:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .cand-lemma { font-family: var(--mono); font-size: 13px; font-weight: 500; }
+.cand-failure { margin-top: 4px; max-width: 260px; font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
 
 .row-promoted td { opacity: 0.5; }
 

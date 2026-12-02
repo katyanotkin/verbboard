@@ -345,6 +345,8 @@ async def list_candidates(request: Request, language: str | None = None) -> JSON
                 "search_extract": data.get("search_extract", []),
                 "created_at": data.get("created_at", ""),
                 "updated_at": data.get("updated_at", ""),
+                # Why autogen parked it as needs_review (issue #153); empty for every other status.
+                "validation_failure": data.get("validation_failure") or "",
             }
         )
 

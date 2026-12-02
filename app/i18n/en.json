@@ -261,5 +261,8 @@
   "seo.verbs_title": "Verbs to learn | VerbBoard",
   "seo.verbs_desc": "Browse and search verbs by language. Open any verb for all its tenses, example sentences and audio.",
   "seo.about_title": "About VerbBoard",
-  "seo.about_desc": "VerbBoard is a verb-focused language learning app: conjugation tables, real examples, audio and practice."
+  "seo.about_desc": "VerbBoard is a verb-focused language learning app: conjugation tables, real examples, audio and practice.",
+  "board.test_card_text": "Test yourself on this verb",
+  "board.test_card_btn": "Fill in a sentence",
+  "board.fill_save": "Sign in with Google to save your progress."
 }

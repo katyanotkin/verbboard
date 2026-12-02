@@ -22,6 +22,9 @@
   var sentTotals = { answers: 0, correct: 0 };
   var cachedToken = '';
   var active = false;
+  var SAVE_NUDGE_AFTER_ANSWERS = 3;
+  // The sign-in gate (2026-11-04) is off since 2026-12-02 (#154); data-fill-gate='1' restores it.
+  var gateRequired = toggle.dataset.fillGate === '1';
 
   function t(key, vars) {
     var text = ui[key] || '';
@@ -220,17 +223,21 @@
     } catch (_) {}
   }
 
-  function trackStarted() {
-    if (startedBeaconSent) return;
-    startedBeaconSent = true;
+  function postEvent(event) {
     try {
       fetch('/api/analytics/practice_event', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ event: 'fill_started' }),
+        body: JSON.stringify({ event: event }),
         keepalive: true,
       }).catch(function () {});
     } catch (_) {}
+  }
+
+  function trackStarted() {
+    if (startedBeaconSent) return;
+    startedBeaconSent = true;
+    postEvent('fill_started');
   }
 
   function finish(model, result, typed) {
@@ -243,6 +250,7 @@
     if (ok) totals.correct += 1;
     recordRecent(model, ok);
     trackStarted();
+    if (totals.answers === SAVE_NUDGE_AFTER_ANSWERS) maybeShowSaveNudge();
     if (model.audioCell) model.audioCell.inert = false;
     showAnswered(model);
     var next = page.querySelector('.fill-row:not(.fill-answered) .fill-inline-input');
@@ -332,11 +340,14 @@
     }
   }
 
+  var testCard = null;
+
   function setActive(next, updateUrl) {
     active = next;
     page.classList.toggle('fill-mode', active);
     toggle.setAttribute('aria-pressed', active ? 'true' : 'false');
     if (banner) banner.hidden = !active;
+    if (active && testCard) testCard.hidden = true;
     models.forEach(render);
     syncVoiceForm();
     if (updateUrl) {
@@ -393,12 +404,13 @@
     if (gateNotice) gateNotice.hidden = true;
   }
 
-  function showGateNotice(focusButton) {
+  function showGateNotice(focusButton, textKey) {
+    textKey = textKey || 'board.fill_gate';
     if (!gateNotice) {
       gateNotice = el('div', 'fill-gate');
       gateNotice.id = 'fill-gate';
       gateNotice.setAttribute('role', 'status');
-      gateNotice.appendChild(el('p', 'fill-gate-text', t('board.fill_gate')));
+      gateNotice.appendChild(el('p', 'fill-gate-text', t(textKey)));
       var signIn = el('button', 'btn-pill-navy fill-gate-btn', t('board.fill_gate_btn'));
       signIn.type = 'button';
       signIn.addEventListener('click', function () {
@@ -417,8 +429,9 @@
         toggle.parentNode.appendChild(gateNotice);
       }
     }
+    gateNotice.querySelector('.fill-gate-text').textContent = t(textKey);
     gateNotice.hidden = false;
-    announce(t('board.fill_gate'));
+    announce(t(textKey));
     if (focusButton) gateNotice.querySelector('button').focus({ preventScroll: false });
   }
 
@@ -427,10 +440,54 @@
     if (gateNotice && !gateNotice.hidden && !active) {
       hideGateNotice();
       setActive(true, true);
+    } else if (gateNotice && !gateNotice.hidden && active) {
+      hideGateNotice(); // signed in after the "save your progress" prompt
     }
   });
 
+  // Anonymous visitors who answered a few sentences are offered a sign-in to keep their progress.
+  // Fails open like the gate (auth unusable or embedded browser: no prompt), shown at most once.
+  var saveNudgeShown = false;
+  function maybeShowSaveNudge() {
+    if (saveNudgeShown) return;
+    saveNudgeShown = true;
+    isAnonymousForGate().then(function (anonymous) {
+      if (anonymous) showGateNotice(false, 'board.fill_save');
+    });
+  }
+
+  // "Test yourself" card (#154): after the first audio play the page offers a one-tap way into fill mode.
+  // Set-once beacons count shown and tapped. Skipped during a practice session (its own bar is up).
+  var testCardShown = false;
+  function maybeShowTestCard() {
+    if (testCardShown || active || gateRequired) return; // the card is for the ungated mode
+    try {
+      if (localStorage.getItem('practice_session:' + language)) return;
+    } catch (_) {}
+    var headingRow = toggle.closest('.examples-heading-row');
+    if (!headingRow || !headingRow.parentNode) return;
+    testCardShown = true;
+    testCard = el('div', 'fill-test-card');
+    testCard.appendChild(el('p', 'fill-test-card-text', t('board.test_card_text')));
+    var go = el('button', 'btn-pill-navy fill-test-card-btn', t('board.test_card_btn'));
+    go.type = 'button';
+    go.addEventListener('click', function () {
+      postEvent('test_card_tapped');
+      testCard.hidden = true;
+      requestFill(true);
+      headingRow.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+    testCard.appendChild(go);
+    headingRow.parentNode.insertBefore(testCard, headingRow);
+    postEvent('test_card_shown');
+  }
+  window.addEventListener('vb:learn-audio-played', maybeShowTestCard, { once: true });
+
   function requestFill(updateUrl) {
+    if (!gateRequired) {
+      setActive(true, updateUrl);
+      return;
+    }
     if (gateChecking) return;
     gateChecking = true;
     isAnonymousForGate().then(function (anonymous) {

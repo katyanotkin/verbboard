@@ -42,6 +42,7 @@ function updateCandidateStats() {
 function candStatusPill(status) {
   const map = {
     needs_generation: ['Needs generation', 'unset'],
+    needs_review: ['Needs review', 'candidate'],
     pending: ['Pending', 'candidate'],
     to_be_fixed: ['Needs fix', 'garbage'],
     duplicate: ['Duplicate', 'garbage'],
@@ -125,6 +126,7 @@ function renderCandidates() {
       const canReopen = item.status === 'to_be_fixed' || item.status === 'duplicate';
       const canGenerate =
         item.status === 'needs_generation' ||
+        item.status === 'needs_review' ||
         item.status === 'pending' ||
         item.status === 'to_be_fixed';
 
@@ -180,7 +182,7 @@ function renderCandidates() {
       <td>${lemmaDisplay}</td>
       <td><span class="pill pill-lang">${esc(item.language)}</span></td>
       <td class="cell-meta">${item.rank ?? '—'}</td>
-      <td>${candStatusPill(item.status)}</td>
+      <td>${candStatusPill(item.status)}${item.validation_failure ? `<div class="cand-failure">${esc(item.validation_failure)}</div>` : ''}</td>
       <td>${examplesCell}</td>
       <td>
         <div class="btn-row">

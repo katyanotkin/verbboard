@@ -98,6 +98,8 @@
     practice_gate_then_signed_in: "Gate shown, then signed in",
     fill_started: "Fill practice started",
     share_tapped: "Share button tapped",
+    test_card_shown: "Test yourself card shown (/learn)",
+    test_card_tapped: "Test yourself card tapped",
     share_landed: "Opened a shared link",
     rate_clicked: "Rate link tapped (Android, any source)",
     rate_clicked_practice: "Rate link tapped after practice",

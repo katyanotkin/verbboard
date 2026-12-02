@@ -514,6 +514,28 @@ async def record_fill_started(fingerprint: str, date: str) -> None:
     task.add_done_callback(_pending.discard)
 
 
+def _record_session_flag(fingerprint: str, date: str, flag: str) -> None:
+    """Set a set-once boolean flag on this session-day; dropped (no stub doc) when the session doc is missing."""
+    from core.storage.firestore_db import get_db
+
+    doc_id = f"{date}_{fingerprint}"
+    try:
+        doc_ref = get_db().collection(COLLECTION).document(doc_id)
+        snapshot = doc_ref.get()
+        if not snapshot.exists or snapshot.to_dict().get(flag):
+            return
+        doc_ref.set({flag: True}, merge=True)
+    except Exception:
+        logger.exception("Failed to record %s", flag)
+
+
+async def record_test_card_event(fingerprint: str, date: str, flag: str) -> None:
+    """`test_card_shown` / `test_card_tapped` (issue #154): the /learn "Test yourself" card."""
+    task = asyncio.create_task(asyncio.to_thread(_record_session_flag, fingerprint, date, flag))
+    _pending.add(task)
+    task.add_done_callback(_pending.discard)
+
+
 def delete_sessions_for_uid(uid: str) -> None:
     """Delete every analytics_sessions doc attached to this uid.
 

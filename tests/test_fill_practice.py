@@ -268,6 +268,19 @@ def test_fill_toggle_has_decorative_icon_and_label_span() -> None:
     assert "<span>Fill in the blank</span>" in toggle
 
 
+def test_toggle_carries_gate_attribute_only_when_sign_in_is_required(monkeypatch) -> None:
+    """Issue #154: the 2026-11-04 gate is off by default; FILL_REQUIRES_SIGN_IN renders data-fill-gate."""
+    from dataclasses import replace
+
+    from core import render
+    from core.settings import load_settings
+
+    assert "data-fill-gate" not in _render(_es_verb())
+    gated = replace(load_settings(), fill_requires_sign_in=True)
+    monkeypatch.setattr(render, "load_settings", lambda: gated)
+    assert "data-fill-gate='1' aria-pressed='false'" in _render(_es_verb())
+
+
 def test_no_entry_pill_rendered() -> None:
     html = _render(_es_verb())
     assert "fill-entry-link" not in html and "/practice/fill" not in html

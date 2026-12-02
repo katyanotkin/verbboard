@@ -171,6 +171,8 @@ _ENGAGEMENT_FLAGS = (
     "rate_clicked_votd",
     "share_tapped",
     "share_landed",
+    "test_card_shown",
+    "test_card_tapped",
 )
 
 _TOP_SEARCH_HITS = 10
