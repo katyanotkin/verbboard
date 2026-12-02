@@ -24,7 +24,7 @@ def privacy_page(request: Request) -> HTMLResponse:
             "lang": lang,
             "html_dir": "rtl" if lang == "he" else "ltr",
             "firebase_web_config_json": settings.firebase_web_config_json,
-            "auth_login": ui.get("auth.login", "Login"),
+            "auth_login": ui.get("auth.login", "Sign in"),
             "auth_logout": ui.get("auth.logout", "Logout"),
             "delete_account_button": ui.get("privacy.delete_account_button", "Delete my account and data"),
             "delete_account_confirm": ui.get(

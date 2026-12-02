@@ -442,8 +442,8 @@
     // Fall back to English strings so the button is always usable even on pages
     // that don't (yet) expose window.UI.
     var _ui = window.UI || {};
-    var loginLabel = _ui['auth.login'] || 'Login';
-    var logoutLabel = _ui['auth.logout'] || 'Logout';
+    var loginLabel = _ui['auth.login'] || 'Sign in';
+    var logoutLabel = _ui['auth.logout'] || 'Sign out';
 
     const button = document.createElement("button");
 

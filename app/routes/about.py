@@ -46,7 +46,7 @@ def about_page(request: Request) -> HTMLResponse:
             "privacy_label": ui.get("about.privacy", "Privacy Policy"),
             "terms_label": ui.get("about.terms", "Terms of Use"),
             "firebase_web_config_json": settings.firebase_web_config_json,
-            "auth_login": ui.get("auth.login", "Login"),
+            "auth_login": ui.get("auth.login", "Sign in"),
             "auth_logout": ui.get("auth.logout", "Logout"),
         },
     )

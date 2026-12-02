@@ -91,7 +91,7 @@ def feedback_form(
             ),
             "contact_email_placeholder": ui.get("feedback.contact_email_placeholder", "you@example.com"),
             "submit_label": ui["feedback.submit_button"],
-            "auth_login": ui.get("auth.login", "Login"),
+            "auth_login": ui.get("auth.login", "Sign in"),
             "auth_logout": ui.get("auth.logout", "Logout"),
             "page": page,
             "language": language,

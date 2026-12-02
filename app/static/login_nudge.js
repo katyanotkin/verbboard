@@ -196,7 +196,7 @@
     var signInBtn = document.createElement('button');
     signInBtn.type = 'button';
     signInBtn.className = 'vb-login-nudge-signin btn-pill-navy';
-    signInBtn.textContent = ui['auth.login'] || 'Login';
+    signInBtn.textContent = ui['auth.login'] || 'Sign in';
     signInBtn.addEventListener('click', function () {
       if (window.VerbBoardAuth && window.VerbBoardAuth.signIn) {
         window.VerbBoardAuth.signIn().catch(function (err) {

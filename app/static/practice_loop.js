@@ -622,7 +622,7 @@
       const cta = document.createElement('button');
       cta.type = 'button';
       cta.className = 'btn-pill-navy practice-gate-cta';
-      cta.textContent = ui['practice.gate_cta'] || 'Continue with Google';
+      cta.textContent = ui['practice.gate_cta'] || 'Sign in with Google';
 
       const note = document.createElement('p');
       note.className = 'practice-gate-note';

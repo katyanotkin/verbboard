@@ -1,4 +1,4 @@
-const CACHE = "vb-v115";
+const CACHE = "vb-v116";
 const PRECACHE = [
   "/static/offline.html",
   "/static/common.css",
