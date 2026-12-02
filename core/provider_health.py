@@ -15,6 +15,11 @@ replay tool, and logged with fixed text for a Cloud Logging alert:
   PROVIDER_RECOVERED provider=anthropic
 
 No Gemini fallback for Russian/Hebrew: quality and prompt parity are not there.
+
+Gemini (Vertex AI) has its own breaker, GEMINI (issue #90), wrapped once inside
+core.gemini_client.generate_gemini_text so every Gemini call site is covered. It
+logs the same fixed line with provider=gemini, so one alert on
+`textPayload:"PROVIDER_UNAVAILABLE provider="` covers both.
 """
 
 from __future__ import annotations
@@ -23,11 +28,12 @@ import logging
 import os
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
 
 import anthropic
+from google.genai import errors as genai_errors
 
 logger = logging.getLogger(__name__)
 
@@ -55,7 +61,16 @@ ACTION_HINT = {
 }
 _BILLING_WORDS = ("credit balance", "billing", "insufficient")
 
+GEMINI_ACTION_HINT = {
+    OUT_OF_CREDIT: "check Google Cloud billing and Vertex AI quota",
+    AUTH_ERROR: "Vertex AI permission denied: the Cloud Run service account needs roles/aiplatform.user",
+    RATE_LIMITED: "Vertex AI quota or rate limit, retrying automatically",
+    OVERLOADED: "Vertex AI overloaded, retrying automatically",
+}
+
 _STATUS_COLLECTION = "provider_status"
+# VB_FORCE_PROVIDER_DOWN: "1" simulates an Anthropic outage (original meaning),
+# "gemini" a Gemini one, "all" both; a comma list also works.
 _FORCE_DOWN_ENV = "VB_FORCE_PROVIDER_DOWN"
 
 
@@ -84,6 +99,25 @@ def classify(exc: BaseException) -> str | None:
     return None
 
 
+def classify_gemini(exc: BaseException) -> str | None:
+    """Map a google-genai error to an outage reason, or None if it is not an outage."""
+    if not isinstance(exc, genai_errors.APIError):
+        return None
+    code = getattr(exc, "code", None)
+    message = " ".join(str(exc).lower().split())
+    if code == 429:
+        return RATE_LIMITED
+    if code in (401, 403):
+        return OUT_OF_CREDIT if "billing" in message else AUTH_ERROR
+    if code == 402:
+        return OUT_OF_CREDIT
+    if code == 400:
+        return OUT_OF_CREDIT if "billing" in message else None
+    if code in (500, 502, 503, 504, 529):
+        return OVERLOADED
+    return None
+
+
 def _cooldown_seconds(reason: str, exc: BaseException | None) -> float:
     if reason == OUT_OF_CREDIT:
         return OUT_OF_CREDIT_COOLDOWN_SECONDS
@@ -103,9 +137,10 @@ def _cooldown_seconds(reason: str, exc: BaseException | None) -> float:
     return min(retry_after, _MAX_RETRY_AFTER_SECONDS)
 
 
-def _forced_down() -> bool:
+def _forced_down(force_token: str = "1") -> bool:
     """Local/stage simulation switch; never honored in prod."""
-    if os.getenv(_FORCE_DOWN_ENV) != "1":
+    tokens = {part.strip() for part in os.getenv(_FORCE_DOWN_ENV, "").split(",")}
+    if not tokens & {force_token, "all"}:
         return False
     from core.settings import _resolve_environment
 
@@ -122,8 +157,15 @@ def _write_status(provider: str, fields: dict) -> None:
 
 
 class CircuitBreaker:
-    def __init__(self, provider: str) -> None:
+    def __init__(
+        self,
+        provider: str,
+        classifier: Callable[[BaseException], str | None] | None = None,
+        force_token: str = "1",
+    ) -> None:
         self.provider = provider
+        self._classifier = classifier or classify
+        self._force_token = force_token
         self._lock = threading.Lock()
         self._open = False
         self._reason = ""
@@ -144,7 +186,7 @@ class CircuitBreaker:
 
     def unavailable_reason(self) -> str | None:
         """Reason while calls are being refused (cool-down active), else None."""
-        if _forced_down():
+        if _forced_down(self._force_token):
             return OUT_OF_CREDIT
         with self._lock:
             if self._open and (time.monotonic() < self._open_until or self._probe_active()):
@@ -153,7 +195,7 @@ class CircuitBreaker:
 
     def _acquire(self) -> bool:
         """Return True if the caller holds the probe slot; raise if refused."""
-        if _forced_down():
+        if _forced_down(self._force_token):
             raise ProviderUnavailable(OUT_OF_CREDIT)
         with self._lock:
             if not self._open:
@@ -213,7 +255,7 @@ class CircuitBreaker:
         except ProviderUnavailable:
             raise
         except Exception as exc:
-            reason = classify(exc)
+            reason = self._classifier(exc)
             if reason is None:
                 raise
             settled = True
@@ -231,41 +273,63 @@ class CircuitBreaker:
 
 
 ANTHROPIC = CircuitBreaker("anthropic")
+GEMINI = CircuitBreaker("gemini", classifier=classify_gemini, force_token="gemini")
 
 
 def provider_unavailable_reason() -> str | None:
     return ANTHROPIC.unavailable_reason()
 
 
-def admin_banner_text() -> str | None:
-    """Banner for admin pages when provider_status/anthropic is open; never raises."""
-    try:
-        from core.storage.firestore_db import get_db
+def _open_status_banner(provider: str) -> tuple[str, str, str] | None:
+    """(since, reason, provider) when provider_status/<provider> is open and fresh, else None."""
+    from core.storage.firestore_db import get_db
 
-        doc = get_db().collection(_STATUS_COLLECTION).document("anthropic").get()
-        if not doc.exists:
-            return None
-        data = doc.to_dict() or {}
-        if data.get("state") != "open":
-            return None
-        heartbeat = str(data.get("updated_at") or data.get("opened_at") or "")
-        try:
-            last_seen = datetime.fromisoformat(heartbeat)
-            if last_seen.tzinfo is None:
-                last_seen = last_seen.replace(tzinfo=UTC)
-            if (datetime.now(UTC) - last_seen).total_seconds() > STATUS_STALE_AFTER_SECONDS:
-                return None
-        except ValueError:
-            return None
-        since = str(data.get("opened_at") or "")
-        try:
-            since = datetime.fromisoformat(since).strftime("%Y-%m-%d %H:%M UTC")
-        except ValueError:
-            pass
-        return (
-            f"Claude unavailable since {since}: {data.get('reason', 'unknown')} "
-            f"({ACTION_HINT.get(data.get('reason', ''), 'see logs')}). "
-            "Verb generation and Hebrew translations are paused."
-        )
-    except Exception:
+    doc = get_db().collection(_STATUS_COLLECTION).document(provider).get()
+    if not doc.exists:
         return None
+    data = doc.to_dict() or {}
+    if data.get("state") != "open":
+        return None
+    heartbeat = str(data.get("updated_at") or data.get("opened_at") or "")
+    try:
+        last_seen = datetime.fromisoformat(heartbeat)
+        if last_seen.tzinfo is None:
+            last_seen = last_seen.replace(tzinfo=UTC)
+        if (datetime.now(UTC) - last_seen).total_seconds() > STATUS_STALE_AFTER_SECONDS:
+            return None
+    except ValueError:
+        return None
+    since = str(data.get("opened_at") or "")
+    try:
+        since = datetime.fromisoformat(since).strftime("%Y-%m-%d %H:%M UTC")
+    except ValueError:
+        pass
+    return since, str(data.get("reason", "unknown")), provider
+
+
+def admin_banner_text() -> str | None:
+    """Banner for admin pages while provider_status/anthropic or /gemini is open; never raises."""
+    lines: list[str] = []
+    try:
+        anthropic_status = _open_status_banner("anthropic")
+        if anthropic_status:
+            since, reason, _ = anthropic_status
+            lines.append(
+                f"Claude unavailable since {since}: {reason} "
+                f"({ACTION_HINT.get(reason, 'see logs')}). "
+                "Verb generation and Hebrew translations are paused."
+            )
+    except Exception:
+        pass
+    try:
+        gemini_status = _open_status_banner("gemini")
+        if gemini_status:
+            since, reason, _ = gemini_status
+            lines.append(
+                f"Gemini unavailable since {since}: {reason} "
+                f"({GEMINI_ACTION_HINT.get(reason, 'see logs')}). "
+                "Cross-language search, translations and English/Spanish/Italian/French/Portuguese generation are paused."
+            )
+    except Exception:
+        pass
+    return " ".join(lines) or None

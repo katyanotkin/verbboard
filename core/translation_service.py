@@ -201,6 +201,10 @@ def translate_lemma(
         try:
             row = _call_gemini_lemma(verb_lang, lemma, gemini_targets, project)
             result.update({k: v for k, v in row.items() if isinstance(v, str) and v.strip()})
+        except ProviderUnavailable as exc:
+            logger.warning(
+                "Gemini unavailable (%s), skipping lemma translation for %s/%s", exc.reason, verb_lang, lemma
+            )
         except Exception:
             logger.exception("Gemini lemma translation failed for %s/%s", verb_lang, lemma)
 
@@ -263,6 +267,9 @@ def _translate_search_query_uncached(
     try:
         text = generate_gemini_text(GEMINI_MODEL, prompt).strip()
         return text or None
+    except ProviderUnavailable as exc:
+        logger.warning("Gemini unavailable (%s), skipping search translation %r", exc.reason, query)
+        return None
     except Exception:
         logger.exception(
             "Gemini search translation failed query=%r %s->%s",
@@ -313,6 +320,10 @@ def translate_examples(
             for i, row in enumerate(results):
                 if i < len(translations_by_index):
                     translations_by_index[i].update({k: v for k, v in row.items() if isinstance(v, str) and v.strip()})
+        except ProviderUnavailable as exc:
+            logger.warning(
+                "Gemini unavailable (%s), skipping example translation for %s/%s", exc.reason, verb_lang, lemma
+            )
         except Exception:
             logger.exception("Gemini translation failed for %s/%s", verb_lang, lemma)
 

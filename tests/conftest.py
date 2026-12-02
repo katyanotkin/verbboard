@@ -81,12 +81,14 @@ def _no_real_firestore(request, monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _reset_provider_breaker():
-    """The Anthropic breaker is process-global; never let one test's outage leak."""
-    from core.provider_health import ANTHROPIC
+    """The breakers are process-global; never let one test's outage leak."""
+    from core.provider_health import ANTHROPIC, GEMINI
 
     ANTHROPIC.reset()
+    GEMINI.reset()
     yield
     ANTHROPIC.reset()
+    GEMINI.reset()
 
 
 @pytest.fixture()

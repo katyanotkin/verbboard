@@ -192,6 +192,9 @@ def _generate_verb_gemini(language: str, query: str) -> dict[str, Any] | None:
             project=_GCP_PROJECT,
         )
         return _normalize_generated(language, json.loads(text))
+    except ProviderUnavailable as exc:
+        logger.warning("Gemini unavailable (%s), skipping generation for %s/%s", exc.reason, language, query)
+        return None
     except Exception:
         logger.exception("Gemini verb generation failed for %s/%s", language, query)
         return None

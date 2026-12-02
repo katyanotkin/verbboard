@@ -18,7 +18,8 @@ from core.editions import picker_study_plugins, resolve_study_language, study_la
 from core.entitlements import can_study
 from core.i18n import get_strings, resolve_ui_language
 from core.languages.config import LANGUAGE
-from core.provider_health import provider_unavailable_reason
+from core.provider_health import ANTHROPIC as ANTHROPIC_BREAKER
+from core.provider_health import GEMINI as GEMINI_BREAKER
 from core.rate_limit import SlidingWindowRateLimiter, client_ip
 from core.safe_return import safe_return_to
 from core.search_utils import find_best_entry, tokenize_text
@@ -81,8 +82,11 @@ def _client_ip(request: Request) -> str:
 
 
 def _autogen_paused(language: str) -> bool:
-    """True while the Claude breaker is open and this language generates via Claude."""
-    return language in _CLAUDE_AUTOGEN_LANGUAGES and provider_unavailable_reason() is not None
+    """True while the breaker of the provider this language generates through is open."""
+    if language not in AUTOGEN_LANGUAGES:
+        return False  # he/tr never autogenerate, so an outage must not flag their demand signals
+    breaker = ANTHROPIC_BREAKER if language in _CLAUDE_AUTOGEN_LANGUAGES else GEMINI_BREAKER
+    return breaker.unavailable_reason() is not None
 
 
 def _looks_english(query: str) -> bool:

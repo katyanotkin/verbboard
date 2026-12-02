@@ -12,6 +12,7 @@ from functools import lru_cache
 from google import genai
 from google.genai import types
 
+from core.provider_health import GEMINI as GEMINI_BREAKER
 from core.settings import load_settings
 
 
@@ -37,5 +38,7 @@ def generate_gemini_text(
         response_mime_type="application/json" if json_output else None,
         temperature=0,
     )
-    response = get_gemini_client(project).models.generate_content(model=model, contents=prompt, config=config)
+    # Raises ProviderUnavailable (no network call) while the breaker is open (issue #90).
+    with GEMINI_BREAKER.guard():
+        response = get_gemini_client(project).models.generate_content(model=model, contents=prompt, config=config)
     return response.text or ""
