@@ -30,6 +30,8 @@ def test_robots_prod(client, monkeypatch):
     for prefix in ("/admin", "/audio", "/api", "/auth", "/feedback"):
         assert f"Disallow: {prefix}\n" in r.text
     assert "Disallow: /__/\n" in r.text
+    # Prefix match: this one line also covers /search_verb_by_lang (both only redirect, issue #156).
+    assert "Disallow: /search_verb\n" in r.text
     for allowed in ("/static", "/learn", "/verbs", "/about", "/terms"):
         assert f"Disallow: {allowed}" not in r.text
     assert "Disallow: /\n" not in r.text
