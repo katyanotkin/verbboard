@@ -12,8 +12,8 @@ from core.admin_auth import get_session_uid
 from core.editions import picker_study_plugins, resolve_study_language, study_language_label
 from core.entitlements import can_study
 from core.i18n import get_strings, resolve_ui_language
-from core.languages.config import UI_LANGUAGES
-from core.seo_meta import NOINDEX_STATE_PARAMS, static_page_meta
+from core.languages.config import UI_LANGUAGES, html_lang_for
+from core.seo_meta import NOINDEX_STATE_PARAMS, static_page_meta, verb_link_items
 from core.settings import load_settings
 from core.share_service import (
     OG_IMAGE_HEIGHT,
@@ -87,6 +87,16 @@ def verb_browser(
             entries = sorted(all_entries, key=lambda e: e.rank)[: settings.verbs_page_limit]
         else:
             entries = all_entries
+
+        if len(entries) < total_verb_count:
+            # The crawlable "Full verb list" (issue #160) is built from the same capped list, so the verbs past
+            # VERBS_PAGE_LIMIT would again be reachable only through the sitemap.
+            log.warning(
+                "VERBS_PAGE_LIMIT_HIDES_VERBS language=%s shown=%d total=%d",
+                selected_language,
+                len(entries),
+                total_verb_count,
+            )
 
         verbs_js = [_build_verb_item(e) for e in entries]
 
@@ -193,6 +203,9 @@ def verb_browser(
             "selected_language": selected_language,
             "sort_az_label": sort_az_label,
             "verbs_json": json.dumps(verbs_js, ensure_ascii=False),
+            "verb_links": verb_link_items(selected_language, ui_lang, verbs_js),
+            "verb_links_title": ui["verbs.all_list"],
+            "verb_links_lang": html_lang_for(selected_language),
             "recent_json": json.dumps(recent_ids, ensure_ascii=False),
             "lang_json": json.dumps(selected_language),
             "notice_text": notice_text,

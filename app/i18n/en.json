@@ -67,6 +67,7 @@
   "verbs.known_legend": "★ = learned",
   "verbs.empty_state": "No verbs match",
   "verbs.load_more": "Show more verbs",
+  "verbs.all_list": "Full verb list",
   "share.button": "Share with a friend",
   "share.copied": "Link copied",
   "share.text": "Learn {language} verbs with audio on VerbBoard",

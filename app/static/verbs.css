@@ -753,3 +753,21 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* ── plain-HTML verb list for crawlers and keyboard users (issue #160) ───── */
+.vb-all-links {
+  margin: 24px 0 8px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.vb-all-links summary { cursor: pointer; padding: 8px 0; }
+.vb-all-links ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 2;
+  column-gap: 16px;
+}
+@media (min-width: 640px) { .vb-all-links ul { columns: 3; } }
+.vb-all-links li { break-inside: avoid; padding: 3px 0; }
+.vb-all-links a { color: inherit; text-decoration: underline; }

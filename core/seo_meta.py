@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from urllib.parse import quote
 
-from core.sitemap_service import canonical_learn_url, public_base_url
+from core.sitemap_service import canonical_learn_url, learn_path, public_base_url
 
 TITLE_MAX = 60
 DESCRIPTION_MAX = 155
@@ -153,6 +153,22 @@ def website_jsonld() -> dict[str, object]:
             },
         ],
     }
+
+
+def verb_link_items(language: str, ui_language: str, verbs: list[dict[str, object]]) -> list[dict[str, str]]:
+    """Plain-HTML links to every verb page for the /verbs "Full verb list" (issue #160).
+
+    The /verbs rows are built in JS, so without this a crawler finds the verb pages only through the sitemap
+    (Search Console: hundreds "Discovered - currently not indexed"). Hrefs are relative and keep the page's UI
+    language; a crawler arrives with the default `en`, which is exactly the canonical form.
+    """
+    return [
+        {
+            "href": learn_path(language, str(verb["id"]), ui_language),
+            "label": str(verb.get("lemma") or verb["id"]),
+        }
+        for verb in verbs
+    ]
 
 
 def breadcrumb_jsonld(*, language: str, verb_id: str, lemma: str, language_name: str) -> dict[str, object]:

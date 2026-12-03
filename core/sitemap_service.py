@@ -26,9 +26,14 @@ def public_base_url() -> str:
     return (os.getenv("PUBLIC_BASE_URL", "").strip() or _DEFAULT_PROD_BASE_URL).rstrip("/")
 
 
+def learn_path(language: str, verb_id: str, ui_language: str = "en") -> str:
+    """Relative /learn path with the canonical parameter names and order (shared by the canonical URL and the /verbs link list)."""
+    return f"/learn?language={quote(language, safe='')}&verb_id={quote(verb_id, safe='')}&ui_language={quote(ui_language, safe='')}"
+
+
 def canonical_learn_url(language: str, verb_id: str) -> str:
     """The single canonical /learn URL for a verb (issue #102); shared by the sitemap and <link rel=canonical>."""
-    return f"{public_base_url()}/learn?language={quote(language, safe='')}&verb_id={quote(verb_id, safe='')}&ui_language=en"
+    return f"{public_base_url()}{learn_path(language, verb_id)}"
 
 
 def canonical_verbs_url(language: str) -> str:

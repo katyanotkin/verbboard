@@ -311,3 +311,33 @@ def test_public_brand_copy_has_no_forbidden_names(ui_lang: str) -> None:
     for key, value in ui.items():
         if key.startswith("seo.home_") or key == "about.brand":
             assert "veroboard" not in value.lower() and "circuitlab" not in value.lower(), key
+
+
+# ── /verbs "Full verb list" links (issue #160) ───────────────────────────────
+
+
+def test_verb_link_href_matches_canonical_learn_url(monkeypatch) -> None:
+    from core.seo_meta import verb_link_items
+    from core.sitemap_service import canonical_learn_url
+
+    monkeypatch.setenv("PUBLIC_BASE_URL", "https://example.test")
+    items = verb_link_items("es", "en", [{"id": "es_hablar", "lemma": "hablar"}])
+    assert "https://example.test" + items[0]["href"] == canonical_learn_url("es", "es_hablar")
+    assert items[0]["label"] == "hablar"
+
+
+def test_verb_link_param_order_and_ui_language_preserved() -> None:
+    from core.seo_meta import verb_link_items
+    from core.sitemap_service import learn_path
+
+    assert learn_path("es", "es_ir") == "/learn?language=es&verb_id=es_ir&ui_language=en"
+    href = verb_link_items("es", "he", [{"id": "es_ir", "lemma": "ir"}])[0]["href"]
+    assert href == "/learn?language=es&verb_id=es_ir&ui_language=he"
+
+
+def test_verb_link_quotes_special_characters_and_label_falls_back_to_id() -> None:
+    from core.seo_meta import verb_link_items
+
+    items = verb_link_items("es", "en", [{"id": "a b&c#d", "lemma": ""}])
+    assert items[0]["href"] == "/learn?language=es&verb_id=a%20b%26c%23d&ui_language=en"
+    assert items[0]["label"] == "a b&c#d"

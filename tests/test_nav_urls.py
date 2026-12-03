@@ -64,3 +64,14 @@ def test_special_characters_are_encoded():
         "/learn?language=e%20s&verb_id=a%26b%3Dc%23d&return_to=%2Fverbs%3Fx%3D1%26y%3D2&ui_language=r%26u",
         "/learn?language=he&verb_id=he_%D7%94%D7%9C%D7%9A",
     ]
+
+
+def test_learn_url_matches_server_learn_path():
+    """The crawlable /verbs list (learn_path) and the JS builder must agree for the plain, no-returnTo case."""
+    from core.sitemap_service import learn_path
+
+    cases = [
+        {"fn": "learnUrl", "ui": "en", "args": ["es", "es_hablar"]},
+        {"fn": "learnUrl", "ui": "en", "args": ["es", "a b&c#d"]},
+    ]
+    assert _run(cases) == [learn_path("es", "es_hablar"), learn_path("es", "a b&c#d")]

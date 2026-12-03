@@ -10,6 +10,7 @@ Covers:
 from __future__ import annotations
 
 import dataclasses
+import html as html_lib
 import json
 from unittest.mock import patch
 
@@ -172,3 +173,57 @@ def test_progress_total_shows_full_firestore_count(client: TestClient) -> None:
 
     span_text = _extract_progress_total_text(resp.text)
     assert "5" in span_text, f"progress-total span should show full count 5, got {span_text!r}"
+
+
+# ── crawlable "Full verb list" (issue #160) ──────────────────────────────────
+
+
+def _links_block(html: str) -> str:
+    assert html.count('id="vb-all-links"') == 1
+    start = html.index('id="vb-all-links"')
+    return html_lib.unescape(html[start : html.index("</details>", start)])
+
+
+def test_verbs_page_renders_full_verb_list_links(client: TestClient, fake_db) -> None:
+    from core.sitemap_service import learn_path
+    from tests.conftest import seed_spanish_verb
+
+    seed_spanish_verb(fake_db)
+    resp = client.get("/verbs?language=es&ui_language=en")
+    assert resp.status_code == 200
+    block = _links_block(resp.text)
+    assert f'href="{learn_path("es", "es_hablar")}"' in block
+    assert "(1)" in block.split("</summary>")[0]
+
+
+def test_verbs_page_full_verb_list_keeps_ui_language(client: TestClient, fake_db) -> None:
+    from core.sitemap_service import learn_path
+    from tests.conftest import seed_spanish_verb
+
+    seed_spanish_verb(fake_db)
+    resp = client.get("/verbs?language=es&ui_language=he")
+    assert resp.status_code == 200
+    assert f'href="{learn_path("es", "es_hablar", "he")}"' in _links_block(resp.text)
+
+
+def test_verbs_page_plus_only_language_has_no_full_verb_list(client: TestClient, fake_db) -> None:
+    resp = client.get("/verbs?language=tr&plus_required=1&ui_language=en")
+    assert resp.status_code == 200
+    assert 'id="vb-all-links"' not in resp.text
+
+
+def test_verbs_page_limit_logs_hidden_verbs_and_caps_list(client: TestClient, caplog) -> None:
+    import logging
+
+    entries = _make_entries([("alpha", 1), ("beta", 2), ("gamma", 3), ("delta", 4), ("epsilon", 5)])
+    with (
+        patch("app.routes.verbs.load_entries_for_language", return_value=entries),
+        patch("app.routes.verbs.load_settings", return_value=_settings_with_limit(3, batch=1)),
+        caplog.at_level(logging.WARNING),
+    ):
+        resp = client.get("/verbs?language=en")
+
+    assert resp.status_code == 200
+    assert "VERBS_PAGE_LIMIT_HIDES_VERBS" in caplog.text
+    assert _links_block(resp.text).count("<a href=") == 3
+    assert "(3)" in _links_block(resp.text).split("</summary>")[0]

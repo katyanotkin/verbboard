@@ -193,6 +193,16 @@
           {{ ui['verbs.load_more'] }}
         </button>
       </div>
+
+      {% if verb_links %}
+      <details class="vb-all-links" id="vb-all-links">
+        <summary>{{ verb_links_title }} ({{ verb_links | length }})</summary>
+        <ul>
+          {% for item in verb_links %}<li><a href="{{ item.href }}" lang="{{ verb_links_lang }}">{{ item.label }}</a></li>
+          {% endfor %}
+        </ul>
+      </details>
+      {% endif %}
     </div>
 
   </div>
