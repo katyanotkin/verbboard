@@ -286,3 +286,28 @@ def test_sitemap_verbs_urls_equal_canonical_verbs_url(monkeypatch) -> None:
     locs = TestClient(app).get("/sitemap.xml").text
     for language in free_sitemap_languages():
         assert html.escape(canonical_verbs_url(language), quote=False) in locs
+
+
+@pytest.mark.parametrize("ui_lang", ["en", "ru", "he", "es"])
+def test_brand_paragraph_and_home_title_per_locale(ui_lang: str) -> None:
+    """Issue #158: brand wording exists in every locale, renders once on /about, home title leads with the name."""
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    ui = get_strings(ui_lang)
+    assert "VerbBoard" in ui["about.brand"] and "verbboard.com" in ui["about.brand"]
+    assert ui["seo.home_title"].startswith("VerbBoard")
+    page = TestClient(app).get(f"/about?ui_language={ui_lang}").text
+    assert len(re.findall(r'class="about-brand"', page)) == 1
+    assert html.escape(ui["about.brand"], quote=False) in page or ui["about.brand"][:20] in page
+    home_title = _title(TestClient(app).get(f"/?ui_language={ui_lang}").text)
+    assert home_title.startswith("VerbBoard") and len(home_title) <= TITLE_MAX
+
+
+@pytest.mark.parametrize("ui_lang", ["en", "ru", "he", "es"])
+def test_public_brand_copy_has_no_forbidden_names(ui_lang: str) -> None:
+    ui = get_strings(ui_lang)
+    for key, value in ui.items():
+        if key.startswith("seo.home_") or key == "about.brand":
+            assert "veroboard" not in value.lower() and "circuitlab" not in value.lower(), key

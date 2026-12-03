@@ -10,6 +10,7 @@ import pytest
 from core.i18n import get_strings
 from core.models import Board, Example, VerbEntry
 from core.render import render_board_html
+from core.seo_meta import PLAY_LISTING_URL
 from core.sitemap_service import canonical_learn_url, public_base_url
 
 CASES = [
@@ -123,10 +124,18 @@ def test_home_has_website_jsonld_only() -> None:
 
     page = TestClient(app).get("/?ui_language=en").text
     (data,) = _jsonld(page)
-    assert data == {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "VerbBoard",
-        "url": f"{public_base_url()}/",
-    }
+    base = public_base_url()
+    assert data["@context"] == "https://schema.org"
+    nodes = {node["@type"]: node for node in data["@graph"]}
+    assert set(nodes) == {"WebSite", "SoftwareApplication"} and len(data["@graph"]) == 2
+    site, app_node = nodes["WebSite"], nodes["SoftwareApplication"]
+    assert site["@id"] == f"{base}/#website"
+    assert site["alternateName"] == ["VerbBoard app", "verbboard.com"]
+    assert site["url"] == f"{base}/"
+    assert app_node["@id"] == f"{base}/#app"
+    assert app_node["url"] == f"{base}/"
+    assert app_node["logo"].startswith(f"{base}/")
+    assert app_node["applicationCategory"] == "EducationalApplication"
+    assert app_node["sameAs"] == [PLAY_LISTING_URL]
+    assert "aggregateRating" not in page and "ratingValue" not in page
     assert "BreadcrumbList" not in page

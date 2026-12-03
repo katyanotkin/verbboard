@@ -20,6 +20,8 @@
   <h1>{{ title }}</h1>
 
   <div class="content"{% if lang == "he" %} dir="rtl"{% endif %}>
+    <p class="about-brand">{{ brand_paragraph }}</p>
+
     {% if lang == "ru" %}
     <p><b>Что такое VerbBoard?</b><br/>
     Инструмент для изучения глаголов. Языки: {{ study_languages }}.

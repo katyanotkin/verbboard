@@ -120,9 +120,39 @@ def static_page_meta(
 NOINDEX_STATE_PARAMS = frozenset({"not_available", "generating", "not_a_verb", "garbage", "queued", "plus_required"})
 
 
+PLAY_LISTING_URL = "https://play.google.com/store/apps/details?id=com.verbboard.app"
+_SITE_ALTERNATE_NAMES = ("VerbBoard app", "verbboard.com")
+
+
 def website_jsonld() -> dict[str, object]:
-    """schema.org WebSite for the home page (no SearchAction: the site search is not a crawlable URL template)."""
-    return {"@context": "https://schema.org", "@type": "WebSite", "name": SITE_NAME, "url": f"{public_base_url()}/"}
+    """schema.org entity graph for the home page (issue #157): WebSite plus the SoftwareApplication it describes.
+
+    No SearchAction (the site search is not a crawlable URL template), no ratings or user numbers, and `sameAs`
+    holds only the Play listing: add a profile URL only once it really exists.
+    """
+    base = public_base_url()
+    return {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebSite",
+                "@id": f"{base}/#website",
+                "name": SITE_NAME,
+                "alternateName": list(_SITE_ALTERNATE_NAMES),
+                "url": f"{base}/",
+            },
+            {
+                "@type": "SoftwareApplication",
+                "@id": f"{base}/#app",
+                "name": SITE_NAME,
+                "url": f"{base}/",
+                "logo": f"{base}/static/icons/icon-512x512.png",
+                "applicationCategory": "EducationalApplication",
+                "operatingSystem": "Web, Android",
+                "sameAs": [PLAY_LISTING_URL],
+            },
+        ],
+    }
 
 
 def breadcrumb_jsonld(*, language: str, verb_id: str, lemma: str, language_name: str) -> dict[str, object]:

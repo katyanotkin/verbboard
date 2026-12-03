@@ -31,6 +31,7 @@ def about_page(request: Request) -> HTMLResponse:
             "lang": lang,
             "html_dir": "rtl" if lang == "he" else "ltr",
             "study_languages": study_languages,
+            "brand_paragraph": ui["about.brand"],
             "title": ui.get("about.title", "About VerbBoard"),
             **static_page_meta(
                 ui, "seo.about", canonical_about_url(), default_title=ui.get("about.title", "About VerbBoard")
