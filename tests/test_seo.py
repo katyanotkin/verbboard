@@ -56,6 +56,7 @@ def test_sitemap_contains_free_verb_and_is_valid_xml(client, fake_db):
     locs = _locs(r)
     assert "https://verbboard.com/learn?language=es&verb_id=es_hablar&ui_language=en" in locs
     assert "https://verbboard.com/verbs?language=es&ui_language=en" in locs
+    assert "https://verbboard.com/about" in locs
     assert "&amp;" in r.text and "&verb_id" not in r.text
 
 

@@ -65,7 +65,7 @@ def free_sitemap_languages() -> list[str]:
 def build_sitemap_xml() -> str:
     """Raises on loader failure (caller turns it into a 503)."""
     base = public_base_url()
-    locs: list[str] = [f"{base}/"]
+    locs: list[str] = [f"{base}/", canonical_about_url()]
     for language in free_sitemap_languages():
         locs.append(canonical_verbs_url(language))
         for entry in load_entries_for_language(language=language):
