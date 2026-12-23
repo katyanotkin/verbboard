@@ -44,7 +44,7 @@ window.firebase.auth.GoogleAuthProvider = function () { this.setCustomParameters
 """
 
 
-def _open(browser, live_server_url, code, url="/feedback?ui_language=en"):
+def _open(browser, live_server_url, code, url="/feedback?ui_language=en", gate=False):
     ctx = browser.new_context()
     failed: list[dict] = []
 
@@ -56,6 +56,16 @@ def _open(browser, live_server_url, code, url="/feedback?ui_language=en"):
     ctx.route("**/api/analytics/**", _analytics)
     ctx.route("**/api/progress/**", lambda r: r.fulfill(status=200, content_type="application/json", body="{}"))
     ctx.route("**/api/preferences**", lambda r: r.fulfill(status=200, content_type="application/json", body="{}"))
+    if gate:
+        # The practice Start gate is off by default since #165; opt in by rewriting the rendered flag.
+        def _with_gate(route):
+            response = route.fetch()
+            body = response.text().replace(
+                "window.VB_PRACTICE_REQUIRES_SIGN_IN = false", "window.VB_PRACTICE_REQUIRES_SIGN_IN = true", 1
+            )
+            route.fulfill(response=response, body=body)
+
+        ctx.route("**/verbs?language*", _with_gate)
     page = ctx.new_page()
     page.set_default_timeout(60_000)
     dialogs: list[str] = []
@@ -142,7 +152,7 @@ def test_failure_beacon_matches_code(browser, live_server_url, firebase_code, be
 
 def test_message_sits_above_practice_gate_overlay(browser, live_server_url):
     ctx, page, _, _ = _open(
-        browser, live_server_url, "auth/popup-closed-by-user", url="/verbs?language=en&ui_language=en"
+        browser, live_server_url, "auth/popup-closed-by-user", url="/verbs?language=en&ui_language=en", gate=True
     )
     page.wait_for_selector("#practice-start")
     page.click("#practice-start")
