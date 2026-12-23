@@ -585,6 +585,12 @@
 
     function requestStartPractice() {
       if (startRequestInFlight || gateOverlay) return;
+      // Open to anonymous visitors since 2026-12-22 (#165); the sign-in ask
+      // moves to the wrap-up. PRACTICE_REQUIRES_SIGN_IN=true restores the gate.
+      if (!window.VB_PRACTICE_REQUIRES_SIGN_IN) {
+        startPractice();
+        return;
+      }
       startRequestInFlight = true;
       _isAnonymousForGate().then(function (anonymous) {
         startRequestInFlight = false;

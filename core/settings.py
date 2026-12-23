@@ -63,6 +63,7 @@ class Settings:
     fill_practice_plus_only: bool = False
     fill_inline_languages: tuple[str, ...] = ()
     fill_requires_sign_in: bool = False
+    practice_requires_sign_in: bool = False
 
 
 def _resolve_environment() -> str:
@@ -241,6 +242,8 @@ def load_settings() -> Settings:
         fill_inline_languages=_parse_fill_inline_languages(os.getenv("FILL_INLINE_LANGUAGES", "")),
         # Inline fill mode is open to anonymous visitors since 2026-12-02 (#154); true restores the 2026-11-04 gate.
         fill_requires_sign_in=_env_flag("FILL_REQUIRES_SIGN_IN", default=False),
+        # Practice Start is open to anonymous visitors since 2026-12-22 (#165); true restores the 2026-09-25 sign-in gate.
+        practice_requires_sign_in=_env_flag("PRACTICE_REQUIRES_SIGN_IN", default=False),
     )
     _validate(settings)
     return settings

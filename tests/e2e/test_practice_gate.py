@@ -1,5 +1,8 @@
 """Sign-in gate on starting a practice session (owner decision 2026-09-25).
 
+Since 2026-12-22 (#165) the gate is OFF by default (PRACTICE_REQUIRES_SIGN_IN); these
+tests opt in by rewriting the rendered flag, see `_open(..., gate=True)`.
+
 The Firebase SDK is blocked in the e2e harness, so each test stubs
 `window.firebase` and a `FIREBASE_WEB_CONFIG` (the server renders none locally).
 Anonymous -> gate; signed in -> practice starts; no SDK -> fails open.
@@ -46,6 +49,7 @@ def _open(
     url="/verbs?language=en&ui_language=en",
     viewport=None,
     user_agent=None,
+    gate=True,
 ):
     options = {k: v for k, v in {"viewport": viewport, "user_agent": user_agent}.items() if v}
     ctx = browser.new_context(**options)
@@ -62,6 +66,16 @@ def _open(
     ctx.route(
         "**/api/preferences**", lambda route: route.fulfill(status=200, content_type="application/json", body="{}")
     )
+    if gate:
+
+        def _with_gate(route):
+            response = route.fetch()
+            body = response.text().replace(
+                "window.VB_PRACTICE_REQUIRES_SIGN_IN = false", "window.VB_PRACTICE_REQUIRES_SIGN_IN = true", 1
+            )
+            route.fulfill(response=response, body=body)
+
+        ctx.route("**/verbs?language*", _with_gate)
     page = ctx.new_page()
     page.set_default_timeout(60_000)
     page.route("https://www.gstatic.com/firebasejs/**", lambda route: route.abort())
@@ -271,4 +285,13 @@ def test_pending_intent_with_existing_session_does_not_start(browser, live_serve
     page.wait_for_timeout(1000)
     assert "/learn" not in page.url
     assert page.evaluate(f"localStorage.getItem('{_PENDING_KEY}')") is None
+    ctx.close()
+
+
+def test_gate_off_by_default_anonymous_start_begins_practice(browser, live_server_url):
+    ctx, page, beacons = _open(browser, live_server_url, gate=False)
+    page.click("#practice-start")
+    page.wait_for_url("**/learn**")
+    assert _session_keys(page) != []
+    assert not any("gate_shown" in b for b in beacons)
     ctx.close()

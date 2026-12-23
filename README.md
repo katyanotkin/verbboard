@@ -90,7 +90,7 @@ Visual indicators:
 - Practice sessions of 3, 6, or 9 verbs; configurable audio listens per verb (3 / 5 / All)
 - Verbs you've seen but haven't marked as learned keep coming back: up to a third of each practice session is reserved for them, longest-waiting first, so a verb you're stuck on can't go many sessions without resurfacing
 - Audio listening required before advancing to the next verb, with no bypass
-- A free Google sign-in is required to start a practice session (browsing verbs, audio, search and the Verb of the Day stay open without an account); a session already in progress can always be finished
+- Practice needs no account: anyone can start a session, and signing in with Google (free) at the end saves the progress and badges across devices (a server setting can restore the sign-in-to-start gate)
 - Complete a session to earn a badge
 - Fill-the-form practice (`/practice/fill`, reachable by URL only; verb pages use the inline fill mode instead): short sessions of 8 example sentences with the conjugated verb blanked out. You see the tense, the person and the verb's infinitive, then type the form. Audio and translation stay hidden until you answer. Grading is forgiving about case, accents (the exact answer is still shown), Hebrew vowel points, Russian ё and stress marks, Turkish dotless i, French pronoun prefixes and "/" alternatives
 - Choose the pool for fill-the-form practice: all verbs, or only verbs you have seen or marked known (the default once you have at least five). Sentences you answered correctly recently come later
