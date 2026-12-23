@@ -1,7 +1,7 @@
 'use strict';
 
-// Client-side CSV export of a user's known verbs for the current language,
-// in a plain "front,back" shape Anki's CSV importer reads directly. No
+// Client-side CSV export of a user's known verbs for the current language, in a plain
+// "front,back" shape Anki's CSV importer reads directly. No
 // server-side export endpoint: fetches the full verb catalog page-by-page
 // from the existing /api/verbs endpoint, then filters to the known set
 // already in localStorage.
@@ -34,11 +34,10 @@
         { credentials: 'same-origin' }
       )
         .then(function (res) {
-          if (!res.ok) return null;
+          if (!res.ok) throw new Error('verbs fetch failed: ' + res.status);
           return res.json();
         })
         .then(function (data) {
-          if (!data) return all;
           all = all.concat(data.verbs || []);
           if (data.has_more) return fetchPage(offset + limit);
           return all;
@@ -62,29 +61,39 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     var btn = document.getElementById('vb-export-btn');
-    var wrap = document.getElementById('vb-export-wrap');
-    if (!btn || !wrap || !window.VerbBoardStorage) return;
+    if (!btn || !window.VerbBoardStorage) return;
 
     var lang = window.VB_LANGUAGE;
     var uiLang = window.VB_UI_LANG || 'en';
 
-    function updateVisibility() {
-      var knownSet = window.VerbBoardStorage.readSet('known:' + lang);
-      wrap.hidden = knownSet.size === 0;
+    function sendBeacon() {
+      try {
+        fetch('/api/analytics/practice_event', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ event: 'export_clicked' }),
+          keepalive: true
+        }).catch(function () {});
+      } catch (e) { /* analytics must never block the export */ }
     }
 
-    // Known-verb data can arrive after DOMContentLoaded: hydrateProgress()
-    // (auth.js) merges the server's known-verb list into localStorage
-    // asynchronously on login and fires vb:progress-hydrated when done --
-    // the most common case for a returning power user on a new
-    // device/session, who is exactly who this feature is for.
-    updateVisibility();
-    window.addEventListener('vb:progress-hydrated', updateVisibility);
+    var status = document.getElementById('vb-export-status');
+
+    function showStatus(text) {
+      if (status) status.textContent = text || '';
+    }
 
     btn.addEventListener('click', function () {
       if (btn.disabled) return;
       var knownSet = window.VerbBoardStorage.readSet('known:' + lang);
-      if (!knownSet.size) return;
+      sendBeacon();
+      showStatus('');
+      // Nothing starred: say so instead of exporting a catalog the learner
+      // did not choose (issue #138). The button stays visible so it is found.
+      if (knownSet.size === 0) {
+        showStatus(btn.getAttribute('data-empty-msg') || '');
+        return;
+      }
 
       btn.disabled = true;
       var originalText = btn.textContent;
@@ -95,6 +104,10 @@
           var lines = allVerbs
             .filter(function (v) { return knownSet.has(v.id); })
             .map(function (v) { return csvEscape(v.lemma) + ',' + csvEscape(v.translation || ''); });
+          if (!lines.length) {
+            showStatus(btn.getAttribute('data-empty-msg') || '');
+            return;
+          }
           downloadCsv('verbboard_' + lang + '_known.csv', lines.join('\r\n'));
         })
         .catch(function (err) {

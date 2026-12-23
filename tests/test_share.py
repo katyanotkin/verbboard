@@ -369,3 +369,20 @@ def test_learn_share_button_has_decorative_icon_and_a_text_label() -> None:
     block = html.split('id="learn-share-btn"', 1)[1].split("</button>", 1)[0]
     assert 'class="share-icon"' in block and 'alt=""' in block
     assert "<span>" in block  # the text name stays in the button
+
+
+def test_export_clicked_is_set_once_and_never_creates_stub(fake_db) -> None:
+    session_tracker._record_export_clicked("nobody", DATE)
+    assert not any("nobody" in path for path in fake_db._docs)
+
+    fake_db._docs[PATH] = {"sid": "fp1"}
+    session_tracker._record_export_clicked("fp1", DATE)
+    session_tracker._record_export_clicked("fp1", DATE)
+    assert fake_db._docs[PATH] == {"sid": "fp1", "export_clicked": True}
+
+
+def test_practice_event_endpoint_accepts_export_clicked(client: TestClient) -> None:
+    with patch("app.routes.api_analytics.record_export_clicked", new_callable=AsyncMock) as rec:
+        resp = client.post("/api/analytics/practice_event", json={"event": "export_clicked"})
+    assert resp.json() == {"ok": True}
+    rec.assert_awaited_once()

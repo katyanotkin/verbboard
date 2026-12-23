@@ -12,6 +12,7 @@ from core.analytics.session_tracker import (
     enrich_lang,
     get_fingerprint_sid,
     record_app_launch,
+    record_export_clicked,
     record_fill_started,
     record_plus_notice_shown,
     record_practice_completed,
@@ -42,6 +43,7 @@ _VALID_PRACTICE_EVENTS = {
     "fill_started",
     "plus_notice_shown",
     "share_tapped",
+    "export_clicked",
     "test_card_shown",
     "test_card_tapped",
 }
@@ -143,6 +145,8 @@ async def record_practice_event(request: Request) -> JSONResponse:
         await record_fill_started(fingerprint, date)
     elif event == "share_tapped":
         await record_share_tapped(fingerprint, date)
+    elif event == "export_clicked":
+        await record_export_clicked(fingerprint, date)
     elif event in {"test_card_shown", "test_card_tapped"}:
         await record_test_card_event(fingerprint, date, event)
     else:

@@ -171,6 +171,7 @@ _ENGAGEMENT_FLAGS = (
     "rate_clicked_votd",
     "share_tapped",
     "share_landed",
+    "export_clicked",
     "test_card_shown",
     "test_card_tapped",
 )

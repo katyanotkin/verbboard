@@ -101,6 +101,7 @@
     test_card_shown: "Test yourself card shown (/learn)",
     test_card_tapped: "Test yourself card tapped",
     share_landed: "Opened a shared link",
+    export_clicked: "Anki CSV export tapped (/verbs)",
     rate_clicked: "Rate link tapped (Android, any source)",
     rate_clicked_practice: "Rate link tapped after practice",
     rate_clicked_votd: "Rate link tapped after 5th Verb of the Day"

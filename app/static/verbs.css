@@ -771,3 +771,11 @@
 @media (min-width: 640px) { .vb-all-links ul { columns: 3; } }
 .vb-all-links li { break-inside: avoid; padding: 3px 0; }
 .vb-all-links a { color: inherit; text-decoration: underline; }
+
+.vb-export-status {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  color: #555;
+}
+.vb-export-status:empty { display: none; }

@@ -162,13 +162,16 @@
             <span class="progress-total"> / {{ total_verb_count }}</span>
           </div>
         </div>
-        <div class="vb-export-wrap" id="vb-export-wrap" hidden>
-          <button type="button" id="vb-export-btn" class="vb-load-more-btn vb-export-btn">{{ ui['verbs.export_known'] }}</button>
+        {% if not plus_required %}
+        <div class="vb-export-wrap" id="vb-export-wrap">
+          <button type="button" id="vb-export-btn" class="vb-load-more-btn vb-export-btn" data-empty-msg="{{ ui['verbs.export_empty'] }}">{{ ui['verbs.export_known'] }}</button>
           <span class="help-hint">
             <button type="button" class="help-hint-trigger" aria-expanded="false" aria-label="{{ ui['help.hint_label'] }}">?</button>
             <span class="help-hint-panel" role="note" hidden>{{ ui['help.export_known'] }}</span>
           </span>
+          <span class="vb-export-status" id="vb-export-status" role="status" aria-live="polite"></span>
         </div>
+        {% endif %}
       </div>
 
       {% if share_url %}

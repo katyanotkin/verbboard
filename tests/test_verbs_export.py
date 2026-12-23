@@ -26,13 +26,14 @@ def test_api_verbs_includes_translation_when_requested(client: TestClient, fake_
     assert any(v["translation"] for v in data["verbs"])
 
 
-def test_verbs_page_has_hidden_export_button_and_script(client: TestClient) -> None:
+def test_verbs_page_has_visible_export_button_and_script(client: TestClient) -> None:
     html = client.get("/verbs?language=es&ui_language=en").text
     assert 'id="vb-export-btn"' in html
-    # The button's wrapper div (not the button itself) is hidden by default --
-    # it now also wraps a help-hint, and JS toggles the wrapper's `hidden`
-    # attribute (see verbs_export.js's updateVisibility()).
-    assert 'id="vb-export-wrap" hidden' in html
+    # Visible to every visitor (issue #138); with no known verbs the JS shows
+    # the message carried in data-empty-msg instead of downloading anything.
+    assert 'id="vb-export-wrap" hidden' not in html
+    assert 'data-empty-msg="No verbs starred (marked known) yet.' in html
+    assert 'id="vb-export-status"' in html
     assert "verbs_export.js" in html
 
 
@@ -44,3 +45,8 @@ def test_verbs_page_embedded_verb_blob_has_no_translation_field(client: TestClie
     start = html.index("window.VB_VERBS = ")
     end = html.index(";\n", start)
     assert '"translation"' not in html[start:end]
+
+
+def test_verbs_page_hides_export_for_unentitled_plus_language(client: TestClient) -> None:
+    html = client.get("/verbs?language=tr&ui_language=en").text
+    assert 'id="vb-export-btn"' not in html

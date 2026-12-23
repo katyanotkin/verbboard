@@ -552,6 +552,28 @@ def delete_sessions_for_uid(uid: str) -> None:
         doc.reference.delete()
 
 
+def _record_export_clicked(fingerprint: str, date: str) -> None:
+    """Record that this session-day tapped the /verbs CSV export button (issue #138).
+    Set-once; dropped (no stub doc) when the session doc does not exist."""
+    from core.storage.firestore_db import get_db
+
+    doc_id = f"{date}_{fingerprint}"
+    try:
+        doc_ref = get_db().collection(COLLECTION).document(doc_id)
+        snapshot = doc_ref.get()
+        if not snapshot.exists or snapshot.to_dict().get("export_clicked"):
+            return
+        doc_ref.set({"export_clicked": True}, merge=True)
+    except Exception:
+        logger.exception("Failed to record export clicked")
+
+
+async def record_export_clicked(fingerprint: str, date: str) -> None:
+    task = asyncio.create_task(asyncio.to_thread(_record_export_clicked, fingerprint, date))
+    _pending.add(task)
+    task.add_done_callback(_pending.discard)
+
+
 def _record_share_tapped(fingerprint: str, date: str) -> None:
     """Record that this session-day tapped the share button (issue #128).
     Set-once; dropped (no stub doc) when the session doc does not exist."""
