@@ -64,6 +64,7 @@ class Settings:
     fill_inline_languages: tuple[str, ...] = ()
     fill_requires_sign_in: bool = False
     practice_requires_sign_in: bool = False
+    speech_poc_enabled: bool = False
 
 
 def _resolve_environment() -> str:
@@ -244,6 +245,8 @@ def load_settings() -> Settings:
         fill_requires_sign_in=_env_flag("FILL_REQUIRES_SIGN_IN", default=False),
         # Practice Start is open to anonymous visitors since 2026-12-22 (#165); true restores the 2026-09-25 sign-in gate.
         practice_requires_sign_in=_env_flag("PRACTICE_REQUIRES_SIGN_IN", default=False),
+        # Throwaway speech-recognition proof of concept page at /poc/speech (#130); 404 when false.
+        speech_poc_enabled=_env_flag("SPEECH_POC_ENABLED", default=False),
     )
     _validate(settings)
     return settings

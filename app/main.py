@@ -34,6 +34,7 @@ from app.routes.learn import router as learn_router
 from app.routes.practice_fill import router as practice_fill_router
 from app.routes.privacy import router as privacy_router
 from app.routes.seo import router as seo_router
+from app.routes.speech_poc import router as speech_poc_router
 from app.routes.terms import router as terms_router
 from app.routes.verbs import router as verbs_router
 from app.routes.well_known import router as well_known_router
@@ -179,6 +180,7 @@ app.include_router(internal_persona_review_router)
 app.include_router(home_router)
 app.include_router(learn_router)
 app.include_router(practice_fill_router)
+app.include_router(speech_poc_router)
 app.include_router(verbs_router)
 app.include_router(api_preferences_router)
 app.include_router(api_plus_router)

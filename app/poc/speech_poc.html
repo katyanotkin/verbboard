@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Speech PoC</title>
+<style>
+body{font:16px/1.4 system-ui,sans-serif;margin:0;padding:12px;max-width:640px;margin-inline:auto;color:#1b2a41}
+h1{font-size:20px;margin:0 0 8px}
+.card{border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin:10px 0}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lang{font-weight:600;min-width:84px}
+.word{font-size:24px;min-width:120px}
+button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #1b2a41;background:#fff;font-size:16px}
+button.rec{background:#fee2e2}
+.res{margin-top:6px;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.pass{color:#166534}.fail{color:#991b1b}
+pre{background:#f1f5f9;padding:8px;border-radius:8px;font-size:12px;white-space:pre-wrap;word-break:break-word}
+</style>
+</head>
+<body>
+<h1>Speech recognition PoC</h1>
+<p>Tap Mic, say the word shown. Then press Copy report and paste it back.</p>
+<div class="card"><b>Environment</b><pre id="env"></pre>
+<div class="row"><button id="gum">1. Test microphone permission</button><button id="copy">Copy report</button></div>
+<pre id="gumres"></pre></div>
+<div id="board"></div>
+<div class="card"><b>Event log</b><pre id="log"></pre></div>
+<script src="/poc/speech.js"></script>
+</body>
+</html>

@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 _DEFAULT_PROD_BASE_URL = "https://verbboard.com"
 MAX_SITEMAP_URLS = 50_000
 # "/search_verb" also covers "/search_verb_by_lang" (robots rules match by prefix): both only redirect (#156).
-_DISALLOWED_PREFIXES = ("/admin", "/audio", "/api", "/auth", "/feedback", "/__/", "/search_verb")
+_DISALLOWED_PREFIXES = ("/admin", "/audio", "/api", "/auth", "/feedback", "/__/", "/search_verb", "/poc")
 
 
 def public_base_url() -> str:
