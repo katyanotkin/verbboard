@@ -267,5 +267,16 @@
   "seo.about_desc": "VerbBoard is a verb-focused language learning app: conjugation tables, real examples, audio and practice.",
   "board.test_card_text": "Test yourself on this verb",
   "board.test_card_btn": "Fill in a sentence",
-  "board.fill_save": "Sign in with Google to save your progress."
+  "board.fill_save": "Sign in with Google to save your progress.",
+  "board.speech_mic": "Say it",
+  "board.speech_listening": "Listening...",
+  "board.speech_mode_word": "Say the word",
+  "board.speech_mode_sentence": "Say the sentence",
+  "board.speech_heard": "Heard: {text}",
+  "board.speech_retry": "Didn't catch that. Try again.",
+  "board.speech_denied": "Microphone is blocked. Allow it in the browser settings, or type the answer.",
+  "board.speech_offline": "Speech recognition needs an internet connection. Type the answer instead.",
+  "board.speech_note": "Your browser sends the audio to its speech service. VerbBoard does not store it.",
+  "board.speech_not_matched": "Not a match yet. Try again or type it.",
+  "board.speech_unavailable": "Speech recognition is not available for this language here. Type the answer."
 }

@@ -27,7 +27,7 @@ Inside the existing inline fill mode on `/learn`, not a new page:
 
 Rejected: a separate "Say it" mode (a second exercise to maintain for the same items), and a mic on conjugation rows (no item, nothing to grade against).
 
-## 4. Browser support (to confirm on real devices, none of this is tested yet)
+## 4. Browser support (website and Play TWA confirmed by the PoC, see section 11; iOS Safari untested)
 
 | Surface | Expectation |
 |---|---|
@@ -88,3 +88,26 @@ Decision rule for prod: keep a language if on stage most deliberate correct atte
 3. Plus-only or free in prod? #130 says Plus first. Decide after stage; the flag supports both.
 4. Is "recognizer heard it" enough value to show as an exercise, given section 2? The stage test answers this; no need to decide now.
 5. Service worker: new JS files in `PRECACHE` mean an `sw.js` cache bump on that commit.
+
+## 11. PoC findings (2026-12-24, issue #166)
+
+Mock board at `/poc/speech`, one word per language, one speaker, owner's Android device. Works on the website and inside the Play app (the app reached the board through the five-tap entry on /terms). The first Mic tap raises the browser's microphone prompt and recognition proceeds; no separate permission step is needed.
+
+| Language | Word | Result |
+|---|---|---|
+| en | speaks | pass (first result event said "Speak", then "Speaks" twice) |
+| es | hablo | pass, 0.92 |
+| it | parlo | pass only because `parlo` was a lower alternative; top transcript was `parla` |
+| fr | parle | fail, heard `parler` (homophone) |
+| pt | falo | fail, heard `falou`; always no match according to the owner |
+| ru | говорю | pass, 0.93 |
+| he | מדבר | pass, 0.91 |
+| tr | konuşuyorum | pass, 0.90 |
+
+Consequences for the design:
+- Only the top alternative carries a confidence; the rest show 0. Accepting any alternative is lenient and can pass a different form (it: parla for parlo). Decide strict (top only) or lenient per language; strict is the honest default for person endings.
+- Silent drops happen (`speechstart` then `end`, no result, no error). The exercise needs a "didn't catch that, try again" message and must not count it as a wrong answer.
+- One utterance can fire several result events with different text. Use only the final one.
+- fr is out of v1 (homophones). pt is out until a second look: it failed every time for the owner. Possible causes to check: pt-BR versus pt-PT tag, final -o heard as -ou, the single word chosen.
+- Hebrew, Turkish and Russian worked, so the #130 exclusion of he and tr is worth revisiting.
+- iOS Safari was not tested.

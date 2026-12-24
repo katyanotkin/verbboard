@@ -143,6 +143,153 @@
     announce(feedback.textContent);
   }
 
+
+  // ---- say it aloud (issue #167): optional mic on each blank, needs speech_fill.js ----------
+  var Speech = window.VerbBoardSpeech;
+  var SPEECH_ICON =
+    '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">' +
+    '<path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12h-2z"/></svg>';
+  var speechDisabled = false;
+  var speechPosted = {};
+  var speechDebug = /[?&]speechdebug=1\b/.test(location.search);
+
+  function speechAvailable() {
+    return (
+      toggle.dataset.speech === '1' &&
+      !!Speech &&
+      Speech.supported() &&
+      !inEmbeddedBrowser() &&
+      !speechDisabled
+    );
+  }
+
+  function postOnce(event) {
+    if (speechPosted[event]) return;
+    speechPosted[event] = true;
+    postEvent(event);
+  }
+
+  function speechMode() {
+    try {
+      return window.localStorage.getItem('speech_mode') === 'sentence' ? 'sentence' : 'word';
+    } catch (_) {
+      return 'word';
+    }
+  }
+
+  function setSpeechMode(mode) {
+    try { window.localStorage.setItem('speech_mode', mode); } catch (_) {}
+    Array.prototype.slice.call(page.querySelectorAll('.fill-speech-mode')).forEach(function (btn) {
+      btn.textContent = t(mode === 'sentence' ? 'board.speech_mode_sentence' : 'board.speech_mode_word');
+    });
+  }
+
+  function speechNoteSeen() {
+    try { return window.localStorage.getItem('speech_note_seen') === '1'; } catch (_) { return false; }
+  }
+
+  function markSpeechNoteSeen() {
+    try { window.localStorage.setItem('speech_note_seen', '1'); } catch (_) {}
+    Array.prototype.slice.call(page.querySelectorAll('.fill-speech-note')).forEach(function (n) { n.remove(); });
+  }
+
+  // Permission denied or the language is not supported here: no row should keep offering the mic.
+  function disableSpeech(messageKey) {
+    speechDisabled = true;
+    Array.prototype.slice.call(page.querySelectorAll('.fill-mic-btn, .fill-speech-mode')).forEach(function (btn) {
+      btn.disabled = true;
+    });
+    Array.prototype.slice.call(page.querySelectorAll('.fill-speech-status')).forEach(function (n) {
+      n.textContent = t(messageKey);
+    });
+  }
+
+  function addSpeechControls(model, input, controls) {
+    postOnce('speech_supported');
+    var status = el('span', 'fill-speech-status');
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    status.dir = 'auto';
+
+    var mic = el('button', 'btn-secondary fill-mic-btn');
+    mic.type = 'button';
+    mic.innerHTML = SPEECH_ICON;
+    mic.appendChild(el('span', '', t('board.speech_mic')));
+    mic.setAttribute('aria-pressed', 'false');
+
+    var modeBtn = el('button', 'fill-speech-mode', t(speechMode() === 'sentence' ? 'board.speech_mode_sentence' : 'board.speech_mode_word'));
+    modeBtn.type = 'button';
+    modeBtn.addEventListener('click', function () {
+      setSpeechMode(speechMode() === 'sentence' ? 'word' : 'sentence');
+    });
+
+    function done() {
+      mic.classList.remove('is-listening');
+      mic.setAttribute('aria-pressed', 'false');
+    }
+
+    function showHeard(alternatives, extra) {
+      var text = t('board.speech_heard', { text: alternatives[0].transcript }) + ' ' + t('board.speech_not_matched');
+      if (extra) text += ' ' + extra;
+      if (speechDebug) text += ' ' + JSON.stringify(alternatives);
+      status.textContent = text;
+    }
+
+    function handleHeard(alternatives) {
+      if (model.state) return;
+      var top = alternatives[0].transcript;
+      var result;
+      var extra = '';
+      if (speechMode() === 'sentence') {
+        var m = Speech.matchSentence(Grade, language, top, model.text, model.answer, model.alts);
+        result = m.result;
+        extra = speechDebug ? '(' + Math.round(m.coverage * 100) + '% of the sentence)' : '';
+      } else {
+        result = Speech.matchWord(Grade, language, top, model.answer, model.alts);
+      }
+      if (result === 'correct' || result === 'accent') {
+        postOnce('speech_answered');
+        input.value = top;
+        finish(model, result, top);
+        return;
+      }
+      // A recognizer miss is not a wrong answer: keep the row open so the learner can retry or type.
+      showHeard(alternatives, extra);
+    }
+
+    mic.addEventListener('click', function () {
+      if (mic.classList.contains('is-listening')) {
+        Speech.stop();
+        return;
+      }
+      markSpeechNoteSeen();
+      postOnce('speech_started');
+      mic.classList.add('is-listening');
+      mic.setAttribute('aria-pressed', 'true');
+      status.textContent = t('board.speech_listening');
+      Speech.listen(language).then(
+        function (res) {
+          done();
+          handleHeard(res.alternatives);
+        },
+        function (err) {
+          done();
+          var code = (err && err.code) || 'nospeech';
+          if (code === 'aborted') status.textContent = '';
+          else if (code === 'denied') disableSpeech('board.speech_denied');
+          else if (code === 'unsupported') disableSpeech('board.speech_unavailable');
+          else if (code === 'network') status.textContent = t('board.speech_offline');
+          else status.textContent = t('board.speech_retry');
+        }
+      );
+    });
+
+    controls.appendChild(mic);
+    controls.appendChild(modeBtn);
+    controls.appendChild(status);
+    if (!speechNoteSeen()) controls.appendChild(el('span', 'fill-speech-note', t('board.speech_note')));
+  }
+
   // ---- unanswered view ---------------------------------------------------
   function showBlank(model) {
     clearExtras(model);
@@ -174,6 +321,7 @@
     showLink.type = 'button';
     controls.appendChild(check);
     controls.appendChild(showLink);
+    if (speechAvailable()) addSpeechControls(model, input, controls);
     insertAfterSource(model, controls);
 
     function submit() {
@@ -242,6 +390,7 @@
 
   function finish(model, result, typed) {
     if (model.state) return;
+    if (Speech) Speech.abort();
     var ok = result === 'correct' || result === 'accent';
     model.state = result;
     model.typed = typed;
@@ -348,6 +497,7 @@
     toggle.setAttribute('aria-pressed', active ? 'true' : 'false');
     if (banner) banner.hidden = !active;
     if (active && testCard) testCard.hidden = true;
+    if (!active && Speech) Speech.abort();
     models.forEach(render);
     syncVoiceForm();
     if (updateUrl) {

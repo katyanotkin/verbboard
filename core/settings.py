@@ -65,6 +65,8 @@ class Settings:
     fill_requires_sign_in: bool = False
     practice_requires_sign_in: bool = False
     speech_poc_enabled: bool = False
+    speech_practice_enabled: bool = False
+    speech_practice_languages: tuple[str, ...] = ()
 
 
 def _resolve_environment() -> str:
@@ -142,11 +144,19 @@ _DEFAULT_FILL_PRACTICE_LANGUAGES = "en,es,it,fr,pt,ru,he,tr"
 
 
 _DEFAULT_FILL_INLINE_LANGUAGES = "en,es,it,fr,pt,ru,he"
+# Languages the speech check handled well in the #166 PoC; fr (homophones) and pt (no match) are left out.
+_DEFAULT_SPEECH_PRACTICE_LANGUAGES = "en,es,it,ru,he,tr"
 
 
 def _parse_fill_inline_languages(raw: str) -> tuple[str, ...]:
     """Allow-list for the in-place "Fill in the blank" mode on /learn (Turkish is not enabled by default)."""
     requested = _parse_csv_tuple((raw or _DEFAULT_FILL_INLINE_LANGUAGES).lower())
+    return tuple(lang for lang in requested if lang in ALL_STUDY_LANGUAGES)
+
+
+def _parse_speech_languages(raw: str) -> tuple[str, ...]:
+    """Allow-list for the say-it-aloud check in fill mode (#167)."""
+    requested = _parse_csv_tuple((raw or _DEFAULT_SPEECH_PRACTICE_LANGUAGES).lower())
     return tuple(lang for lang in requested if lang in ALL_STUDY_LANGUAGES)
 
 
@@ -247,6 +257,9 @@ def load_settings() -> Settings:
         practice_requires_sign_in=_env_flag("PRACTICE_REQUIRES_SIGN_IN", default=False),
         # Throwaway speech-recognition proof of concept page at /poc/speech (#130); 404 when false.
         speech_poc_enabled=_env_flag("SPEECH_POC_ENABLED", default=False),
+        # Say-it-aloud check inside inline fill mode (#167). Off by default; stage turns it on.
+        speech_practice_enabled=_env_flag("SPEECH_PRACTICE_ENABLED", default=False),
+        speech_practice_languages=_parse_speech_languages(os.getenv("SPEECH_PRACTICE_LANGUAGES", "")),
     )
     _validate(settings)
     return settings

@@ -174,6 +174,9 @@ _ENGAGEMENT_FLAGS = (
     "export_clicked",
     "test_card_shown",
     "test_card_tapped",
+    "speech_supported",
+    "speech_started",
+    "speech_answered",
 )
 
 _TOP_SEARCH_HITS = 10

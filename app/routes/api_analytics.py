@@ -46,6 +46,9 @@ _VALID_PRACTICE_EVENTS = {
     "export_clicked",
     "test_card_shown",
     "test_card_tapped",
+    "speech_supported",
+    "speech_started",
+    "speech_answered",
 }
 
 
@@ -147,7 +150,7 @@ async def record_practice_event(request: Request) -> JSONResponse:
         await record_share_tapped(fingerprint, date)
     elif event == "export_clicked":
         await record_export_clicked(fingerprint, date)
-    elif event in {"test_card_shown", "test_card_tapped"}:
+    elif event in {"test_card_shown", "test_card_tapped", "speech_supported", "speech_started", "speech_answered"}:
         await record_test_card_event(fingerprint, date, event)
     else:
         await record_practice_completed(fingerprint, date)

@@ -1,4 +1,4 @@
-const CACHE = "vb-v120";
+const CACHE = "vb-v121";
 const PRECACHE = [
   "/static/offline.html",
   "/static/common.css",
@@ -24,6 +24,7 @@ const PRECACHE = [
   "/static/learn_practice.js",
   "/static/practice_fill.css",
   "/static/fill_grade.js",
+  "/static/speech_fill.js",
   "/static/fill_practice.js",
   "/static/fill_inline.js",
   "/static/fill_inline.css",

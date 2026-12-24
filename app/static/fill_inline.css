@@ -262,3 +262,34 @@
   font-size: 0.9rem;
   cursor: pointer;
 }
+
+/* Say it aloud (issue #167): mic, mode switch and status next to Check / Show answer. */
+.fill-mic-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+}
+.fill-mic-btn.is-listening {
+  background: #fee2e2;
+  border-color: #dc2626;
+}
+.fill-speech-mode {
+  background: none;
+  border: 0;
+  padding: 4px 2px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: #1d4ed8;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.fill-speech-status,
+.fill-speech-note {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+  color: #475569;
+}
+.fill-speech-status:empty {
+  display: none;
+}

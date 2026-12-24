@@ -378,6 +378,12 @@ def fill_practice_available(language: str, settings: Settings | None = None) -> 
     )
 
 
+def speech_practice_available(language: str, settings: Settings | None = None) -> bool:
+    """Say-it-aloud check on top of inline fill mode (#167): switch on and the language allow-listed."""
+    settings = settings or load_settings()
+    return settings.speech_practice_enabled and language in settings.speech_practice_languages
+
+
 def fill_inline_available(language: str, settings: Settings | None = None) -> bool:
     """In-place fill mode on /learn: practice switch on, and the language in FILL_INLINE_LANGUAGES."""
     settings = settings or load_settings()

@@ -11,6 +11,7 @@ from core.audio_service import build_hashed_audio_key
 from core.example_jump import examples_by_row_key
 from core.fill_practice_service import (
     fill_inline_available,
+    speech_practice_available,
     target_alternatives,
     target_label,
     usable_target,
@@ -296,6 +297,9 @@ def render_board_html(
         and verb_has_fill_items(board.verb)
     )
     fill_gate_attribute = "data-fill-gate='1' " if fill_inline_on and load_settings().fill_requires_sign_in else ""
+    speech_on = fill_inline_on and speech_practice_available(board.language)
+    if speech_on:
+        fill_gate_attribute += "data-speech='1' "
     fill_strings = get_strings(ui_lang) if fill_inline_on else {}
     fill_fallback_strings = get_strings("en") if fill_inline_on else {}
 
@@ -475,6 +479,26 @@ def render_board_html(
             "board.test_card_text": ui.get("board.test_card_text", "Test yourself on this verb"),
             "board.test_card_btn": ui.get("board.test_card_btn", "Fill in a sentence"),
             "board.fill_save": ui.get("board.fill_save", "Sign in with Google to save your progress."),
+            "board.speech_mic": ui.get("board.speech_mic", "Say it"),
+            "board.speech_listening": ui.get("board.speech_listening", "Listening..."),
+            "board.speech_mode_word": ui.get("board.speech_mode_word", "Say the word"),
+            "board.speech_mode_sentence": ui.get("board.speech_mode_sentence", "Say the sentence"),
+            "board.speech_heard": ui.get("board.speech_heard", "Heard: {text}"),
+            "board.speech_retry": ui.get("board.speech_retry", "Didn't catch that. Try again."),
+            "board.speech_denied": ui.get(
+                "board.speech_denied", "Microphone is blocked. Allow it in the browser settings, or type the answer."
+            ),
+            "board.speech_offline": ui.get(
+                "board.speech_offline", "Speech recognition needs an internet connection. Type the answer instead."
+            ),
+            "board.speech_note": ui.get(
+                "board.speech_note", "Your browser sends the audio to its speech service. VerbBoard does not store it."
+            ),
+            "board.speech_unavailable": ui.get(
+                "board.speech_unavailable",
+                "Speech recognition is not available for this language here. Type the answer.",
+            ),
+            "board.speech_not_matched": ui.get("board.speech_not_matched", "Not a match yet. Try again or type it."),
             "fill.correct": ui.get("fill.correct", "Correct!"),
             "fill.correct_accent": ui.get("fill.correct_accent", "Correct, note the accent: {answer}"),
             "fill.wrong": ui.get("fill.wrong", "Not quite."),
@@ -563,6 +587,7 @@ def render_board_html(
         **share_fields,
         fill_toggle=fill_toggle_html,
         fill_banner=fill_banner_html,
+        speech_script=speech_on,
         translated_from_banner=translated_from_banner,
         html_lang=ui_lang,
         html_dir=html_dir,

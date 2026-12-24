@@ -530,7 +530,7 @@ def _record_session_flag(fingerprint: str, date: str, flag: str) -> None:
 
 
 async def record_test_card_event(fingerprint: str, date: str, flag: str) -> None:
-    """`test_card_shown` / `test_card_tapped` (issue #154): the /learn "Test yourself" card."""
+    """Set-once session flag: `test_card_shown` / `test_card_tapped` (issue #154), `speech_supported` / `speech_started` / `speech_answered` (issue #167)."""
     task = asyncio.create_task(asyncio.to_thread(_record_session_flag, fingerprint, date, flag))
     _pending.add(task)
     task.add_done_callback(_pending.discard)
