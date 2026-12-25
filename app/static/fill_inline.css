@@ -346,6 +346,6 @@
 @media (max-width: 639px) {
   .examples-table tr.say-row td:last-child {
     white-space: normal;
-    max-width: 128px;
+    max-width: 160px;
   }
 }
