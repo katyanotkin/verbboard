@@ -85,12 +85,14 @@ def test_flag_on_toggle_has_data_speech_and_script_loads_before_fill_inline(monk
     assert "data-speech='1'" in toggle_tag
     assert "/static/speech_fill.js" in html
     assert html.index("fill_grade.js") < html.index("speech_fill.js") < html.index("fill_inline.js")
-    assert "Say it" in html  # the mic label ships in the UI strings JSON
+    assert "Say the verb" in html  # the mic label ships in the UI strings JSON
+    assert "id='say-toggle'" in html and "id='say-banner'" in html
 
 
 def test_flag_off_renders_neither(monkeypatch):
     html = _render(_es_verb())
     assert "data-speech" not in html and "speech_fill.js" not in html
+    assert "say-toggle" not in html and "say-banner" not in html
     assert "id='fill-toggle'" in html  # fill mode itself is unaffected
 
 
@@ -98,6 +100,7 @@ def test_language_not_allowed_renders_neither(monkeypatch):
     monkeypatch.setenv("SPEECH_PRACTICE_ENABLED", "true")
     html = _render(_es_verb(), language="fr")
     assert "data-speech" not in html and "speech_fill.js" not in html
+    assert "say-toggle" not in html
 
 
 def test_candidate_preview_gets_neither(monkeypatch):
@@ -131,8 +134,11 @@ def test_speech_strings_exist_in_every_ui_locale():
     keys = [
         "board.speech_mic",
         "board.speech_listening",
-        "board.speech_mode_word",
-        "board.speech_mode_sentence",
+        "board.say_toggle",
+        "board.say_banner",
+        "board.say_mic",
+        "board.say_matched",
+        "board.say_not_matched",
         "board.speech_heard",
         "board.speech_retry",
         "board.speech_denied",

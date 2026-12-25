@@ -206,6 +206,8 @@ def test_language_breakdowns_ui_picks_and_engagement_flags(fake_db) -> None:
         "speech_supported": 0,
         "speech_started": 0,
         "speech_answered": 0,
+        "say_started": 0,
+        "say_matched": 0,
         "rate_clicked_votd": 0,
         "practice_gate_then_signed_in": 0,
     }

@@ -268,15 +268,18 @@
   "board.test_card_text": "Ponte a prueba con este verbo",
   "board.test_card_btn": "Completar una frase",
   "board.fill_save": "Inicia sesión con Google para guardar tu progreso.",
-  "board.speech_mic": "Dilo",
+  "board.speech_mic": "Di el verbo",
   "board.speech_listening": "Escuchando...",
-  "board.speech_mode_word": "Di la palabra",
-  "board.speech_mode_sentence": "Di la frase",
   "board.speech_heard": "Se oyó: {text}",
   "board.speech_retry": "No te he oído bien. Inténtalo de nuevo.",
   "board.speech_denied": "El micrófono está bloqueado. Permítelo en los ajustes del navegador o escribe la respuesta.",
   "board.speech_offline": "El reconocimiento de voz necesita conexión a internet. Escribe la respuesta.",
   "board.speech_note": "Tu navegador envía el audio a su servicio de voz. VerbBoard no lo guarda.",
   "board.speech_not_matched": "Todavía no coincide. Inténtalo de nuevo o escríbelo.",
-  "board.speech_unavailable": "El reconocimiento de voz no está disponible para este idioma aquí. Escribe la respuesta."
+  "board.speech_unavailable": "El reconocimiento de voz no está disponible para este idioma aquí. Escribe la respuesta.",
+  "board.say_toggle": "Decir frases",
+  "board.say_banner": "Lee cada frase en voz alta.",
+  "board.say_mic": "Lee la frase en voz alta",
+  "board.say_matched": "Correcto",
+  "board.say_not_matched": "Casi. Inténtalo de nuevo."
 }

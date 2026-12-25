@@ -268,15 +268,18 @@
   "board.test_card_text": "בחנו את עצמכם בפועל הזה",
   "board.test_card_btn": "השלימו משפט",
   "board.fill_save": "התחברות עם Google תשמור את ההתקדמות שלכם.",
-  "board.speech_mic": "אמרו",
+  "board.speech_mic": "אמרו את הפועל",
   "board.speech_listening": "מאזין...",
-  "board.speech_mode_word": "אמרו את המילה",
-  "board.speech_mode_sentence": "אמרו את המשפט",
   "board.speech_heard": "נשמע: {text}",
   "board.speech_retry": "לא שמעתי. נסו שוב.",
   "board.speech_denied": "המיקרופון חסום. אפשרו אותו בהגדרות הדפדפן או הקלידו את התשובה.",
   "board.speech_offline": "זיהוי דיבור דורש חיבור לאינטרנט. הקלידו את התשובה.",
   "board.speech_note": "הדפדפן שולח את השמע לשירות הדיבור שלו. VerbBoard אינו שומר אותו.",
   "board.speech_not_matched": "עדיין לא תואם. נסו שוב או הקלידו.",
-  "board.speech_unavailable": "זיהוי דיבור אינו זמין כאן לשפה זו. הקלידו את התשובה."
+  "board.speech_unavailable": "זיהוי דיבור אינו זמין כאן לשפה זו. הקלידו את התשובה.",
+  "board.say_toggle": "אמירת משפטים",
+  "board.say_banner": "קראו כל משפט בקול.",
+  "board.say_mic": "קראו את המשפט בקול",
+  "board.say_matched": "נכון",
+  "board.say_not_matched": "כמעט. נסו שוב."
 }

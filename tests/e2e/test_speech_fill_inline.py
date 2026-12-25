@@ -74,7 +74,7 @@ def speech_on(monkeypatch):
     monkeypatch.setattr(render_module, "confirmed_form_keys", lambda *a, **k: set())
 
 
-def _open(browser, base, *, plan=None, stub=True):
+def _open(browser, base, *, plan=None, stub=True, mode="fill"):
     ctx = browser.new_context()
     beacons: list[str] = []
 
@@ -98,10 +98,14 @@ def _open(browser, base, *, plan=None, stub=True):
         page.add_init_script("delete window.webkitSpeechRecognition;")
         page.add_init_script(_SPEECH_STUB)
         page.add_init_script(f"window.__speechPlan = {json.dumps(plan or [{'silent': True}])};")
-    page.goto(f"{base}/learn?language=es&verb_id=es_abrir&ui_language=en&mode=fill")
+    suffix = f"&mode={mode}" if mode else ""
+    page.goto(f"{base}/learn?language=es&verb_id=es_abrir&ui_language=en{suffix}")
     page.wait_for_selector("#fill-toggle:not([hidden])")
     page.wait_for_function("window.VerbBoardAuth && typeof window.VerbBoardAuth.ready === 'function'")
-    page.wait_for_selector(".fill-inline-input")
+    if mode == "say":
+        page.wait_for_selector(".say-controls")
+    elif mode == "fill":
+        page.wait_for_selector(".fill-inline-input")
     return ctx, page, beacons
 
 
@@ -120,6 +124,10 @@ def test_mic_buttons_present_in_fill_mode_with_recognizer_and_beacon_supported(b
         assert page.locator(".fill-mic-btn").count() == 3
         assert _row(page, 0).locator(".fill-mic-btn").is_visible()
         assert _row(page, 0).locator(".fill-mic-btn").get_attribute("aria-pressed") == "false"
+        label = _row(page, 0).locator(".fill-mic-btn").get_attribute("aria-label")
+        assert label.startswith("Say the verb \u00b7 abrir")
+        assert _row(page, 0).locator(".fill-mic-btn").inner_text().strip() == ""  # icon only
+        assert page.locator(".fill-speech-mode").count() == 0
         page.wait_for_timeout(200)
         assert _count(beacons, "speech_supported") == 1  # once, not once per row
         assert _count(beacons, "speech_started") == 0
@@ -208,7 +216,7 @@ def test_permission_denied_disables_every_mic_button(browser, live_server_url):
     try:
         _row(page, 0).locator(".fill-mic-btn").click()
         page.wait_for_function("document.querySelectorAll('.fill-mic-btn:disabled').length === 3")
-        assert page.locator(".fill-speech-mode:disabled").count() == 3
+        assert page.locator("#say-toggle:disabled").count() == 1
         assert "Microphone is blocked" in _row(page, 2).locator(".fill-speech-status").inner_text()
         # Typing still works.
         _row(page, 1).locator(".fill-inline-input").fill("abrimos")
@@ -218,20 +226,130 @@ def test_permission_denied_disables_every_mic_button(browser, live_server_url):
         ctx.close()
 
 
-def test_sentence_mode_grades_a_full_sentence_but_not_the_word_alone(browser, live_server_url):
-    ctx, page, _ = _open(browser, live_server_url, plan=[{"say": "abrió"}, {"say": "El camarero abrió una botella"}])
+_SENTENCE = "El camarero abrió una botella"
+
+
+def _wait_status(page, n, text):
+    page.wait_for_function(
+        "([n, t]) => document.querySelectorAll('tr.fill-row')[n]"
+        ".querySelector('.fill-speech-status').textContent.includes(t)",
+        arg=[n, text],
+    )
+
+
+def test_say_toggle_visible_with_recognizer_and_wired(browser, live_server_url):
+    ctx, page, _ = _open(browser, live_server_url)
     try:
-        _row(page, 0).locator(".fill-speech-mode").click()
-        assert page.evaluate("localStorage.getItem('speech_mode')") == "sentence"
-        assert _row(page, 0).locator(".fill-speech-mode").inner_text() == "Say the sentence"
-        assert _row(page, 1).locator(".fill-speech-mode").inner_text() == "Say the sentence"
-        _row(page, 0).locator(".fill-mic-btn").click()  # the word alone: too little of the sentence
-        page.wait_for_function(
-            "document.querySelector('tr.fill-row .fill-speech-status').textContent.includes('Heard')"
-        )
-        assert _row(page, 0).locator(".fill-feedback").count() == 0
-        _row(page, 0).locator(".fill-mic-btn").click()  # now the whole sentence
+        toggle = page.locator("#say-toggle")
+        assert toggle.is_visible()
+        assert toggle.get_attribute("aria-pressed") == "false"
+        assert page.locator("#say-banner").is_hidden()
+        toggle.click()
+        assert toggle.get_attribute("aria-pressed") == "true"
+        assert page.locator("#say-banner").is_visible()
+        assert page.locator(".say-controls").count() == 3
+        assert _row(page, 0).locator("mark.say-target").inner_text() == "abrió"
+        assert "Read the sentence aloud" in _row(page, 0).locator(".fill-mic-btn").get_attribute("aria-label")
+    finally:
+        ctx.close()
+
+
+def test_say_full_sentence_matches_but_the_verb_alone_does_not(browser, live_server_url):
+    ctx, page, beacons = _open(
+        browser,
+        live_server_url,
+        plan=[{"say": "abrió"}, {"say": _SENTENCE}, {"say": "Nosotros abrimos la puerta"}],
+        mode="say",
+    )
+    try:
+        _row(page, 0).locator(".fill-mic-btn").click()  # the verb alone: too little of the sentence
+        _wait_status(page, 0, "Heard: abrió")
+        assert "Not quite. Try again." in _row(page, 0).locator(".fill-speech-status").inner_text()
+        assert "say-done" not in (_row(page, 0).get_attribute("class") or "")
+        assert _count(beacons, "say_started") == 1
+        assert _count(beacons, "say_matched") == 0
+        assert page.evaluate("localStorage.getItem('fill_recent:es')") is None  # a miss never counts
+
+        _row(page, 0).locator(".fill-mic-btn").click()  # the whole sentence
+        page.wait_for_function("document.querySelector('tr.fill-row').classList.contains('say-done')")
+        assert _row(page, 0).locator(".fill-speech-status").inner_text() == "Matched"
+        assert _row(page, 0).locator("mark.say-target--done").count() == 1
+
+        _row(page, 1).locator(".fill-mic-btn").click()  # second match: set-once beacon stays at 1
+        page.wait_for_function("document.querySelectorAll('tr.fill-row')[1].classList.contains('say-done')")
+        page.wait_for_timeout(200)
+        assert _count(beacons, "say_started") == 1
+        assert _count(beacons, "say_matched") == 1
+        assert _count(beacons, "speech_answered") == 0
+    finally:
+        ctx.close()
+
+
+def test_say_and_fill_are_mutually_exclusive(browser, live_server_url):
+    ctx, page, _ = _open(browser, live_server_url, plan=[{"say": _SENTENCE}])
+    try:
+        # Answer a Fill row first; its state must survive a round trip through Say.
+        _row(page, 0).locator(".fill-inline-input").fill("abrió")
+        _row(page, 0).locator(".fill-check-btn").click()
         _row(page, 0).locator(".fill-feedback--correct").wait_for(state="visible")
+
+        page.click("#say-toggle")
+        assert page.locator("#fill-toggle").get_attribute("aria-pressed") == "false"
+        assert page.locator("#say-toggle").get_attribute("aria-pressed") == "true"
+        assert page.locator("#fill-banner").is_hidden() and page.locator("#say-banner").is_visible()
+        assert page.locator(".fill-inline-input").count() == 0
+        assert "mode=say" in page.url and "mode=fill" not in page.url
+        assert page.locator("form.voice-control input[name=mode]").get_attribute("value") == "say"
+
+        page.click("#fill-toggle")
+        assert page.locator("#say-toggle").get_attribute("aria-pressed") == "false"
+        assert page.locator("#fill-toggle").get_attribute("aria-pressed") == "true"
+        assert page.locator("#say-banner").is_hidden() and page.locator("#fill-banner").is_visible()
+        assert page.locator(".say-controls").count() == 0
+        assert "mode=fill" in page.url and "mode=say" not in page.url
+        assert page.locator("form.voice-control input[name=mode]").get_attribute("value") == "fill"
+        assert page.locator(".fill-inline-input").count() == 2
+        assert _row(page, 0).locator("mark.fill-answer--correct").inner_text() == "abrió"
+
+        page.click("#say-toggle")  # Say on, then off: the mode param goes away
+        page.click("#say-toggle")
+        assert page.locator("#say-toggle").get_attribute("aria-pressed") == "false"
+        assert "mode=" not in page.url
+    finally:
+        ctx.close()
+
+
+def test_mode_say_param_opens_say_mode(browser, live_server_url):
+    ctx, page, _ = _open(browser, live_server_url, mode="say")
+    try:
+        assert page.locator("#say-toggle").get_attribute("aria-pressed") == "true"
+        assert page.locator("#fill-toggle").get_attribute("aria-pressed") == "false"
+        assert page.locator("#say-banner").is_visible()
+        assert page.locator(".fill-inline-input").count() == 0
+        assert page.locator("form.voice-control input[name=mode]").get_attribute("value") == "say"
+    finally:
+        ctx.close()
+
+
+def test_no_say_toggle_when_the_browser_has_no_recognizer(browser, live_server_url):
+    ctx, page, _ = _open(browser, live_server_url, stub=False)
+    try:
+        assert page.locator("#say-toggle").is_hidden()
+        page.goto(page.url.replace("mode=fill", "mode=say"))
+        page.wait_for_selector("#fill-toggle:not([hidden])")
+        page.wait_for_timeout(300)
+        assert page.locator(".say-controls").count() == 0
+        assert page.locator("#say-banner").is_hidden()
+    finally:
+        ctx.close()
+
+
+def test_test_yourself_card_does_not_appear_in_say_mode(browser, live_server_url):
+    ctx, page, _ = _open(browser, live_server_url, mode="say")
+    try:
+        page.evaluate("window.dispatchEvent(new CustomEvent('vb:learn-audio-played'))")
+        page.wait_for_timeout(300)
+        assert page.locator(".fill-test-card:visible").count() == 0
     finally:
         ctx.close()
 

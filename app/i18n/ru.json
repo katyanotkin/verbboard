@@ -268,15 +268,18 @@
   "board.test_card_text": "Проверьте себя на этом глаголе",
   "board.test_card_btn": "Заполнить предложение",
   "board.fill_save": "Войдите через Google, чтобы сохранить прогресс.",
-  "board.speech_mic": "Сказать",
+  "board.speech_mic": "Сказать глагол",
   "board.speech_listening": "Слушаю...",
-  "board.speech_mode_word": "Сказать слово",
-  "board.speech_mode_sentence": "Сказать предложение",
   "board.speech_heard": "Услышано: {text}",
   "board.speech_retry": "Не расслышал. Попробуйте ещё раз.",
   "board.speech_denied": "Микрофон заблокирован. Разрешите его в настройках браузера или введите ответ.",
   "board.speech_offline": "Для распознавания речи нужен интернет. Введите ответ.",
   "board.speech_note": "Браузер отправляет звук в свой сервис распознавания речи. VerbBoard его не сохраняет.",
   "board.speech_not_matched": "Пока не совпало. Попробуйте ещё раз или введите.",
-  "board.speech_unavailable": "Распознавание речи для этого языка здесь недоступно. Введите ответ."
+  "board.speech_unavailable": "Распознавание речи для этого языка здесь недоступно. Введите ответ.",
+  "board.say_toggle": "Говорить предложения",
+  "board.say_banner": "Прочитайте каждое предложение вслух.",
+  "board.say_mic": "Прочитать предложение вслух",
+  "board.say_matched": "Верно",
+  "board.say_not_matched": "Не совсем. Попробуйте ещё раз."
 }

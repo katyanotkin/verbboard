@@ -54,6 +54,11 @@ FILL_TOGGLE_ICON = (
     "a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z'/></svg>"
 )
 
+SAY_TOGGLE_ICON = (
+    "<svg class='fill-toggle-icon' viewBox='0 0 24 24' width='16' height='16' aria-hidden='true' focusable='false'>"
+    "<path fill='currentColor' d='M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 "
+    "6 6.9V22h2v-3.1A7 7 0 0 0 19 12h-2z'/></svg>"
+)
 FILL_BANNER_DEFAULT = "Type the missing form in each sentence. Audio unlocks after you answer."
 
 
@@ -479,10 +484,11 @@ def render_board_html(
             "board.test_card_text": ui.get("board.test_card_text", "Test yourself on this verb"),
             "board.test_card_btn": ui.get("board.test_card_btn", "Fill in a sentence"),
             "board.fill_save": ui.get("board.fill_save", "Sign in with Google to save your progress."),
-            "board.speech_mic": ui.get("board.speech_mic", "Say it"),
+            "board.speech_mic": ui.get("board.speech_mic", "Say the verb"),
+            "board.say_mic": ui.get("board.say_mic", "Read the sentence aloud"),
+            "board.say_matched": ui.get("board.say_matched", "Matched"),
+            "board.say_not_matched": ui.get("board.say_not_matched", "Not quite. Try again."),
             "board.speech_listening": ui.get("board.speech_listening", "Listening..."),
-            "board.speech_mode_word": ui.get("board.speech_mode_word", "Say the word"),
-            "board.speech_mode_sentence": ui.get("board.speech_mode_sentence", "Say the sentence"),
             "board.speech_heard": ui.get("board.speech_heard", "Heard: {text}"),
             "board.speech_retry": ui.get("board.speech_retry", "Didn't catch that. Try again."),
             "board.speech_denied": ui.get(
@@ -512,6 +518,18 @@ def render_board_html(
         ensure_ascii=False,
     )
 
+    say_toggle_html = ""
+    say_banner_html = ""
+    if speech_on:
+        say_toggle_html = (
+            f"<button type='button' id='say-toggle' class='btn-secondary fill-toggle-btn' "
+            f"aria-pressed='false' hidden>{SAY_TOGGLE_ICON}"
+            f"<span>{escape(ui.get('board.say_toggle', 'Say sentences'))}</span></button>"
+        )
+        say_banner_html = (
+            f"<p id='say-banner' class='fill-banner' hidden>"
+            f"{escape(ui.get('board.say_banner', 'Read each sentence aloud.'))}</p>"
+        )
     if fill_inline_on:
         fill_help = escape(ui.get("help.fill", "Type the missing verb form in each example."))
         fill_toggle_html = (
@@ -519,6 +537,7 @@ def render_board_html(
             f"<button type='button' id='fill-toggle' class='btn-secondary fill-toggle-btn' "
             f"{fill_gate_attribute}aria-pressed='false'>{FILL_TOGGLE_ICON}"
             f"<span>{escape(ui.get('board.fill_toggle', 'Fill in the blank'))}</span></button>"
+            f"{say_toggle_html}"
             f"<span class='help-hint'>"
             f"<button type='button' class='help-hint-trigger' aria-expanded='false' "
             f"aria-label='{help_hint_label}'>?</button>"
@@ -529,7 +548,7 @@ def render_board_html(
         fill_banner_html = (
             f"<p id='fill-banner' class='fill-banner' hidden>"
             f"{escape(ui.get('board.fill_banner', FILL_BANNER_DEFAULT))}</p>"
-        )
+        ) + say_banner_html
     else:
         fill_toggle_html = ""
         fill_banner_html = ""

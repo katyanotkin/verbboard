@@ -13,7 +13,7 @@ from core.analytics import session_tracker
 
 DATE = "2026-12-20"
 PATH = f"analytics_sessions/{DATE}_fp1"
-EVENTS = ["speech_supported", "speech_started", "speech_answered"]
+EVENTS = ["speech_supported", "speech_started", "speech_answered", "say_started", "say_matched"]
 
 
 @pytest.fixture

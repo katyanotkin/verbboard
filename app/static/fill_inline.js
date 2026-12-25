@@ -144,14 +144,17 @@
   }
 
 
-  // ---- say it aloud (issue #167): optional mic on each blank, needs speech_fill.js ----------
+  // ---- say it aloud (issues #167, #168): speak the verb in Fill, or read the whole sentence in Say mode ----
   var Speech = window.VerbBoardSpeech;
   var SPEECH_ICON =
-    '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">' +
+    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">' +
     '<path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12h-2z"/></svg>';
   var speechDisabled = false;
   var speechPosted = {};
   var speechDebug = /[?&]speechdebug=1\b/.test(location.search);
+  var sayToggle = document.getElementById('say-toggle');
+  var sayBanner = document.getElementById('say-banner');
+  var sayActive = false;
 
   function speechAvailable() {
     return (
@@ -169,21 +172,6 @@
     postEvent(event);
   }
 
-  function speechMode() {
-    try {
-      return window.localStorage.getItem('speech_mode') === 'sentence' ? 'sentence' : 'word';
-    } catch (_) {
-      return 'word';
-    }
-  }
-
-  function setSpeechMode(mode) {
-    try { window.localStorage.setItem('speech_mode', mode); } catch (_) {}
-    Array.prototype.slice.call(page.querySelectorAll('.fill-speech-mode')).forEach(function (btn) {
-      btn.textContent = t(mode === 'sentence' ? 'board.speech_mode_sentence' : 'board.speech_mode_word');
-    });
-  }
-
   function speechNoteSeen() {
     try { return window.localStorage.getItem('speech_note_seen') === '1'; } catch (_) { return false; }
   }
@@ -196,16 +184,18 @@
   // Permission denied or the language is not supported here: no row should keep offering the mic.
   function disableSpeech(messageKey) {
     speechDisabled = true;
-    Array.prototype.slice.call(page.querySelectorAll('.fill-mic-btn, .fill-speech-mode')).forEach(function (btn) {
+    Array.prototype.slice.call(page.querySelectorAll('.fill-mic-btn')).forEach(function (btn) {
       btn.disabled = true;
     });
+    if (sayToggle) sayToggle.disabled = true;
     Array.prototype.slice.call(page.querySelectorAll('.fill-speech-status')).forEach(function (n) {
       n.textContent = t(messageKey);
     });
   }
 
-  function addSpeechControls(model, input, controls) {
-    postOnce('speech_supported');
+  // One mic + status pair, shared by both exercises. onHeard(alternatives, status) grades the
+  // utterance; a recognizer miss is shown in `status` and never counts as a wrong answer.
+  function buildMic(labelKey, startedEvent, model, onHeard) {
     var status = el('span', 'fill-speech-status');
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
@@ -214,47 +204,13 @@
     var mic = el('button', 'btn-secondary fill-mic-btn');
     mic.type = 'button';
     mic.innerHTML = SPEECH_ICON;
-    mic.appendChild(el('span', '', t('board.speech_mic')));
+    // Every row has a mic: name it with the row's own verb and label so a screen reader can tell them apart.
+    mic.setAttribute('aria-label', [t(labelKey), model.lemma, model.label].filter(Boolean).join(' · '));
     mic.setAttribute('aria-pressed', 'false');
-
-    var modeBtn = el('button', 'fill-speech-mode', t(speechMode() === 'sentence' ? 'board.speech_mode_sentence' : 'board.speech_mode_word'));
-    modeBtn.type = 'button';
-    modeBtn.addEventListener('click', function () {
-      setSpeechMode(speechMode() === 'sentence' ? 'word' : 'sentence');
-    });
 
     function done() {
       mic.classList.remove('is-listening');
       mic.setAttribute('aria-pressed', 'false');
-    }
-
-    function showHeard(alternatives, extra) {
-      var text = t('board.speech_heard', { text: alternatives[0].transcript }) + ' ' + t('board.speech_not_matched');
-      if (extra) text += ' ' + extra;
-      if (speechDebug) text += ' ' + JSON.stringify(alternatives);
-      status.textContent = text;
-    }
-
-    function handleHeard(alternatives) {
-      if (model.state) return;
-      var top = alternatives[0].transcript;
-      var result;
-      var extra = '';
-      if (speechMode() === 'sentence') {
-        var m = Speech.matchSentence(Grade, language, top, model.text, model.answer, model.alts);
-        result = m.result;
-        extra = speechDebug ? '(' + Math.round(m.coverage * 100) + '% of the sentence)' : '';
-      } else {
-        result = Speech.matchWord(Grade, language, top, model.answer, model.alts);
-      }
-      if (result === 'correct' || result === 'accent') {
-        postOnce('speech_answered');
-        input.value = top;
-        finish(model, result, top);
-        return;
-      }
-      // A recognizer miss is not a wrong answer: keep the row open so the learner can retry or type.
-      showHeard(alternatives, extra);
     }
 
     mic.addEventListener('click', function () {
@@ -263,14 +219,14 @@
         return;
       }
       markSpeechNoteSeen();
-      postOnce('speech_started');
+      postOnce(startedEvent);
       mic.classList.add('is-listening');
       mic.setAttribute('aria-pressed', 'true');
       status.textContent = t('board.speech_listening');
       Speech.listen(language).then(
         function (res) {
           done();
-          handleHeard(res.alternatives);
+          onHeard(res.alternatives, status);
         },
         function (err) {
           done();
@@ -283,11 +239,70 @@
         }
       );
     });
+    return { mic: mic, status: status };
+  }
 
-    controls.appendChild(mic);
-    controls.appendChild(modeBtn);
-    controls.appendChild(status);
+  function heardText(alternatives, hintKey, extra) {
+    var text = t('board.speech_heard', { text: alternatives[0].transcript }) + ' ' + t(hintKey);
+    if (extra) text += ' ' + extra;
+    if (speechDebug) text += ' ' + JSON.stringify(alternatives);
+    return text;
+  }
+
+  // Fill mode: speak the verb instead of typing it (top transcript only, see speech_fill.js).
+  function addSpeechControls(model, input, controls) {
+    postOnce('speech_supported');
+    var parts = buildMic('board.speech_mic', 'speech_started', model, function (alternatives, status) {
+      if (model.state) return;
+      var top = alternatives[0].transcript;
+      var result = Speech.matchWord(Grade, language, top, model.answer, model.alts);
+      if (result === 'correct' || result === 'accent') {
+        postOnce('speech_answered');
+        input.value = top;
+        finish(model, result, top);
+        return;
+      }
+      status.textContent = heardText(alternatives, 'board.speech_not_matched');
+    });
+    controls.appendChild(parts.mic);
+    controls.appendChild(parts.status);
     if (!speechNoteSeen()) controls.appendChild(el('span', 'fill-speech-note', t('board.speech_note')));
+  }
+
+  // Say mode: the whole sentence is shown; the learner reads it aloud (its own exercise, no typing).
+  function showSay(model) {
+    clearExtras(model);
+    if (model.audioCell) model.audioCell.inert = false;
+    model.source.textContent = '';
+    model.source.appendChild(document.createTextNode(model.prefix));
+    model.source.appendChild(el('mark', 'say-target' + (model.sayDone ? ' say-target--done' : ''), model.answer));
+    model.source.appendChild(document.createTextNode(model.suffix));
+    model.row.classList.toggle('say-done', !!model.sayDone);
+
+    var controls = el('div', 'fill-controls say-controls');
+    controls.dir = uiDirection();
+    var parts = buildMic('board.say_mic', 'say_started', model, function (alternatives, status) {
+      var top = alternatives[0].transcript;
+      var m = Speech.matchSentence(Grade, language, top, model.text, model.answer, model.alts);
+      if (m.result === 'correct' || m.result === 'accent') {
+        model.sayDone = true;
+        postOnce('say_matched');
+        showSay(model);
+        // showSay rebuilt this row (its status now reads "Matched", a live region): keep focus on a mic.
+        var next = page.querySelector('.fill-row:not(.say-done) .fill-mic-btn') || model.row.querySelector('.fill-mic-btn');
+        if (next) next.focus({ preventScroll: true });
+        return;
+      }
+      var extra = speechDebug ? '(' + Math.round(m.coverage * 100) + '% of the sentence)' : '';
+      status.textContent = heardText(alternatives, 'board.say_not_matched', extra);
+    });
+    controls.appendChild(parts.mic);
+    if (model.sayDone) {
+      parts.status.textContent = t('board.say_matched');
+    }
+    controls.appendChild(parts.status);
+    if (!speechNoteSeen()) controls.appendChild(el('span', 'fill-speech-note', t('board.speech_note')));
+    insertAfterSource(model, controls);
   }
 
   // ---- unanswered view ---------------------------------------------------
@@ -346,6 +361,11 @@
   }
 
   function render(model) {
+    if (sayActive) {
+      showSay(model);
+      return;
+    }
+    model.row.classList.remove('say-done');
     // Unanswered rows' audio is locked in fill mode: not just dimmed, also out of the tab order.
     if (model.audioCell) model.audioCell.inert = active && !model.state;
     if (!active) {
@@ -478,20 +498,68 @@
     var form = page.querySelector('form.voice-control');
     if (!form) return;
     var existing = form.querySelector('input[name="mode"]');
-    if (active && !existing) {
+    var wanted = sayActive ? 'say' : active ? 'fill' : '';
+    if (wanted && !existing) {
       var hidden = document.createElement('input');
       hidden.type = 'hidden';
       hidden.name = 'mode';
-      hidden.value = 'fill';
+      hidden.value = wanted;
       form.appendChild(hidden);
-    } else if (!active && existing) {
+    } else if (wanted && existing) {
+      existing.value = wanted;
+    } else if (!wanted && existing) {
       existing.remove();
+    }
+  }
+
+  function writeModeToUrl() {
+    try {
+      var url = new URL(window.location.href);
+      var current = sayActive ? 'say' : active ? 'fill' : '';
+      if (current) url.searchParams.set('mode', current);
+      else url.searchParams.delete('mode');
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    } catch (_) {}
+  }
+
+  // Say sentences is its own exercise: turning it on turns Fill off and the other way round.
+  function setSay(next, updateUrl) {
+    if (next && !speechAvailable()) return;
+    if (next && active) {
+      hideGateNotice();
+      active = false;
+      page.classList.remove('fill-mode');
+      toggle.setAttribute('aria-pressed', 'false');
+      if (banner) banner.hidden = true;
+    }
+    sayActive = next;
+    page.classList.toggle('say-mode', sayActive);
+    if (sayToggle) sayToggle.setAttribute('aria-pressed', sayActive ? 'true' : 'false');
+    if (sayBanner) sayBanner.hidden = !sayActive;
+    if (sayActive) {
+      postOnce('speech_supported');
+      if (testCard) testCard.hidden = true;
+    }
+    if (Speech) Speech.abort();
+    models.forEach(render);
+    syncVoiceForm();
+    if (updateUrl) writeModeToUrl();
+    if (sayActive && updateUrl) {
+      var first = page.querySelector('.fill-row:not(.say-done) .fill-mic-btn');
+      if (first) first.focus({ preventScroll: true });
     }
   }
 
   var testCard = null;
 
   function setActive(next, updateUrl) {
+    if (next && sayActive) {
+      sayActive = false;
+      page.classList.remove('say-mode');
+      if (sayToggle) sayToggle.setAttribute('aria-pressed', 'false');
+      if (sayBanner) sayBanner.hidden = true;
+      if (Speech) Speech.abort();
+    }
     active = next;
     page.classList.toggle('fill-mode', active);
     toggle.setAttribute('aria-pressed', active ? 'true' : 'false');
@@ -500,14 +568,7 @@
     if (!active && Speech) Speech.abort();
     models.forEach(render);
     syncVoiceForm();
-    if (updateUrl) {
-      try {
-        var url = new URL(window.location.href);
-        if (active) url.searchParams.set('mode', 'fill');
-        else url.searchParams.delete('mode');
-        window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
-      } catch (_) {}
-    }
+    if (updateUrl) writeModeToUrl();
     if (active) {
       var first = page.querySelector('.fill-row:not(.fill-answered) .fill-inline-input');
       if (first && updateUrl) first.focus({ preventScroll: true });
@@ -610,7 +671,7 @@
   // Set-once beacons count shown and tapped. Skipped during a practice session (its own bar is up).
   var testCardShown = false;
   function maybeShowTestCard() {
-    if (testCardShown || active || gateRequired) return; // the card is for the ungated mode
+    if (testCardShown || active || sayActive || gateRequired) return; // the card is for the ungated mode
     try {
       if (localStorage.getItem('practice_session:' + language)) return;
     } catch (_) {}
@@ -672,9 +733,17 @@
   window.addEventListener('vb:progress-hydrated', refreshToken);
   setInterval(refreshToken, 50 * 60 * 1000);
 
-  var wantsFill = false;
+  if (sayToggle && speechAvailable()) {
+    sayToggle.hidden = false;
+    sayToggle.addEventListener('click', function () {
+      setSay(!sayActive, true);
+    });
+  }
+
+  var wantedMode = '';
   try {
-    wantsFill = new URLSearchParams(window.location.search).get('mode') === 'fill';
+    wantedMode = new URLSearchParams(window.location.search).get('mode') || '';
   } catch (_) {}
-  if (wantsFill) requestFill(false);
+  if (wantedMode === 'fill') requestFill(false);
+  else if (wantedMode === 'say') setSay(true, false);
 })();

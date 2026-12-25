@@ -263,26 +263,40 @@
   cursor: pointer;
 }
 
-/* Say it aloud (issue #167): mic, mode switch and status next to Check / Show answer. */
+/* Say it aloud (issues #167, #168): icon-only mic (44px touch target) and status next to Check. */
 .fill-mic-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 36px;
+  justify-content: center;
+  inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0;
+  border-radius: 999px;
+  cursor: pointer;
 }
 .fill-mic-btn.is-listening {
   background: #fee2e2;
   border-color: #dc2626;
+  color: #b91c1c;
+  animation: fill-mic-pulse 1.2s ease-in-out infinite;
 }
-.fill-speech-mode {
-  background: none;
-  border: 0;
-  padding: 4px 2px;
-  font: inherit;
-  font-size: 0.85rem;
-  color: #1d4ed8;
-  text-decoration: underline;
-  cursor: pointer;
+@keyframes fill-mic-pulse {
+  50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0.18); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fill-mic-btn.is-listening { animation: none; }
+}
+/* Say sentences exercise: the full sentence stays visible, the verb form is marked. */
+.say-target {
+  background: #fef3c7;
+  border-radius: 4px;
+  padding: 0 2px;
+}
+.say-target--done {
+  background: #dcfce7;
+}
+.say-controls {
+  align-items: center;
 }
 .fill-speech-status,
 .fill-speech-note {
@@ -292,4 +306,14 @@
 }
 .fill-speech-status:empty {
   display: none;
+}
+
+/* Fill and Say sentences sit side by side; on a narrow screen they wrap instead of shrinking. */
+#fill-toggle-wrap {
+  flex-wrap: wrap;
+}
+
+/* Not colour alone: a matched sentence also gets a check mark after the verb. */
+.say-target--done::after {
+  content: " \2713";
 }

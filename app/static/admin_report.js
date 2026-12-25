@@ -103,6 +103,8 @@
     speech_supported: "Speech check available (/learn fill mode)",
     speech_started: "Speech check: mic tapped",
     speech_answered: "Speech check: answered by voice",
+    say_started: "Say sentences: mic tapped",
+    say_matched: "Say sentences: sentence matched",
     share_landed: "Opened a shared link",
     export_clicked: "Anki CSV export tapped (/verbs)",
     rate_clicked: "Rate link tapped (Android, any source)",

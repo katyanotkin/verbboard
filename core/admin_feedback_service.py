@@ -177,6 +177,8 @@ _ENGAGEMENT_FLAGS = (
     "speech_supported",
     "speech_started",
     "speech_answered",
+    "say_started",
+    "say_matched",
 )
 
 _TOP_SEARCH_HITS = 10
