@@ -85,9 +85,97 @@
     return prev[heardWords.length] / expectedWords.length;
   }
 
+  // Aligned (expected index, heard index) pairs of a word LCS; expected positions in [skipFrom, skipTo)
+  // are the verb's own slot and can never match, so only the words around the verb act as anchors.
+  function alignAnchors(grade, language, heardWords, expectedWords, skipFrom, skipTo) {
+    var n = expectedWords.length;
+    var m = heardWords.length;
+    var table = [];
+    var i;
+    var j;
+    for (i = 0; i <= n; i += 1) {
+      table.push([]);
+      for (j = 0; j <= m; j += 1) table[i].push(0);
+    }
+    function usable(index) { return index < skipFrom || index >= skipTo; }
+    for (i = 1; i <= n; i += 1) {
+      for (j = 1; j <= m; j += 1) {
+        table[i][j] = usable(i - 1) && sameWord(grade, language, heardWords[j - 1], expectedWords[i - 1])
+          ? table[i - 1][j - 1] + 1
+          : Math.max(table[i - 1][j], table[i][j - 1]);
+      }
+    }
+    var pairs = [];
+    i = n;
+    j = m;
+    while (i > 0 && j > 0) {
+      if (usable(i - 1) && sameWord(grade, language, heardWords[j - 1], expectedWords[i - 1]) && table[i][j] === table[i - 1][j - 1] + 1) {
+        pairs.push([i - 1, j - 1]);
+        i -= 1;
+        j -= 1;
+      } else if (table[i - 1][j] >= table[i][j - 1]) {
+        i -= 1;
+      } else {
+        j -= 1;
+      }
+    }
+    return pairs;
+  }
+
+  // The part of the sentence token the form shares with its neighbours (Hebrew ו/ה/ש prefixes, French j').
+  function fragmentBefore(prefix) {
+    var found = String(prefix || '').match(/[^\s.,!?¿¡;:"“”«»()…—–־-]+$/);
+    return found ? found[0] : '';
+  }
+  function fragmentAfter(suffix) {
+    var found = String(suffix || '').match(/^[^\s.,!?¿¡;:"“”«»()…—–־-]+/);
+    return found ? found[0] : '';
+  }
+
+  // Anchored slot: the form must be heard where it sits in the sentence, between the heard words that
+  // match the sentence words on either side of it (one word of tolerance each way).
+  function matchAnchored(grade, language, heardWords, sentence, answer, alternatives, position) {
+    var expected = tokens(grade, language, sentence);
+    var before = fragmentBefore(position.prefix);
+    var after = fragmentAfter(position.suffix);
+    var fullAnswer = before + answer + after;
+    var fullAlts = (alternatives || []).map(function (alt) { return before + alt + after; });
+    var slotFrom = tokens(grade, language, position.prefix).length - (before ? 1 : 0);
+    var slotTo = slotFrom + Math.max(1, tokens(grade, language, fullAnswer).length);
+    var pairs = alignAnchors(grade, language, heardWords, expected, slotFrom, slotTo);
+    var left = -1;
+    var right = heardWords.length;
+    pairs.forEach(function (pair) {
+      if (pair[0] < slotFrom && pair[1] > left) left = pair[1];
+      if (pair[0] >= slotTo && pair[1] < right) right = pair[1];
+    });
+    var windowStart = Math.max(0, left);
+    var windowEnd = Math.min(heardWords.length, right + 1);
+    var size = answerWordCount(fullAnswer, fullAlts);
+    var form = 'wrong';
+    var start;
+    var len;
+    for (start = windowStart; start < windowEnd; start += 1) {
+      for (len = 1; len <= size + 1 && start + len <= windowEnd; len += 1) {
+        var candidate = heardWords.slice(start, start + len).join(' ');
+        form = better(form, grade.grade(language, candidate, fullAnswer, fullAlts));
+        if (before || after) form = better(form, grade.grade(language, candidate, answer, alternatives));
+      }
+    }
+    var slotSize = slotTo - slotFrom;
+    var coverage = (pairs.length + (form !== 'wrong' ? slotSize : 0)) / expected.length;
+    return {
+      result: form !== 'wrong' && coverage >= MIN_SENTENCE_COVERAGE ? form : 'wrong',
+      coverage: coverage,
+      slot: heardWords.slice(windowStart, windowEnd).join(' '),
+      window: [windowStart, windowEnd],
+    };
+  }
+
   // Whole sentence: the verb form must be heard AND most of the sentence must be said.
-  // Returns { result, coverage }.
-  function matchSentence(grade, language, transcript, sentence, answer, alternatives) {
+  // With position ({prefix, suffix}: the sentence text around the form) the form must also be heard in
+  // its own slot; without it, anywhere in the transcript. Returns { result, coverage, misplaced? }.
+  function matchSentence(grade, language, transcript, sentence, answer, alternatives, position) {
     var heardWords = tokens(grade, language, transcript);
     if (!heardWords.length) return { result: 'empty', coverage: 0 };
     var form = 'wrong';
@@ -100,6 +188,12 @@
     var coverage = coverageOf(grade, language, heardWords, tokens(grade, language, sentence));
     // A sentence with no tagged verb form (answer ''): only the share of the sentence heard counts.
     if (!answer) return { result: coverage >= MIN_SENTENCE_COVERAGE ? 'correct' : 'wrong', coverage: coverage };
+    if (position && typeof position.prefix === 'string' && typeof position.suffix === 'string') {
+      var anchored = matchAnchored(grade, language, heardWords, sentence, answer, alternatives, position);
+      // The form was said, just not where it belongs (and enough of the sentence was said).
+      anchored.misplaced = anchored.result === 'wrong' && form !== 'wrong' && coverage >= MIN_SENTENCE_COVERAGE;
+      return anchored;
+    }
     return { result: coverage >= MIN_SENTENCE_COVERAGE ? form : 'wrong', coverage: coverage };
   }
 

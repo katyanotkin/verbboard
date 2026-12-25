@@ -128,7 +128,7 @@
   "help.known": "Marca este verbo como conocido e inicia la repetición espaciada. Las próximas sesiones de práctica mostrarán el botón \"Lo recordé\". Toca de nuevo para deshacer.",
   "help.audio_report": "Pulsa la bandera junto a un audio para reportar un problema. Un triángulo en lugar de la bandera indica un problema de audio conocido.",
   "help.translations": "Muestra una traducción debajo de cada ejemplo.",
-  "help.fill": "Convierte los ejemplos en un ejercicio: escribe la forma verbal que falta en cada frase. El audio se abre al responder.",
+  "help.fill": "Rellenar el hueco: escribe o di la forma verbal que falta. El audio se abre al responder.\nDecir frases: lee cada ejemplo en voz alta, la frase entera.",
   "help.practice": "Inicia una práctica con un conjunto de verbos y audio; gana una insignia al terminar.",
   "help.session_size": "Determina cuántos verbos incluye la sesión de práctica.",
   "help.listens": "Determina cuántas veces debes escuchar el audio antes de pasar al siguiente verbo.",
@@ -243,7 +243,7 @@
   "plus.about_title": "VerbBoard Plus",
   "plus.about_body": "Algunos idiomas de estudio, como el turco, forman parte de Plus. Por ahora el acceso se concede a mano a quien lo pide. Inicia sesión y usa el botón de solicitud de abajo. El precio de Plus aún no está decidido.",
   "board.fill_toggle": "Rellenar el hueco",
-  "board.fill_banner": "Escribe la forma que falta en cada frase. El audio se abre al responder.",
+  "board.fill_banner": "Escribe o di la forma que falta en cada frase.",
   "board.fill_check": "Comprobar",
   "board.fill_show": "Ver respuesta",
   "board.fill_gate": "Para este modo hace falta iniciar sesión con Google; es gratis.",
@@ -278,8 +278,10 @@
   "board.speech_not_matched": "Todavía no coincide. Inténtalo de nuevo o escríbelo.",
   "board.speech_unavailable": "El reconocimiento de voz no está disponible para este idioma aquí. Escribe la respuesta.",
   "board.say_toggle": "Decir frases",
-  "board.say_banner": "Lee cada frase en voz alta.",
+  "board.say_banner": "Di la frase entera, con el verbo en su sitio.",
   "board.say_mic": "Lee la frase en voz alta",
   "board.say_matched": "Correcto",
-  "board.say_not_matched": "Casi. Inténtalo de nuevo."
+  "board.say_not_matched": "Casi. Inténtalo de nuevo.",
+  "board.say_wrong_slot": "La palabra es correcta, pero en otro lugar. Dila donde va en la frase.",
+  "board.fill_banner_type": "Escribe la forma que falta en cada frase."
 }

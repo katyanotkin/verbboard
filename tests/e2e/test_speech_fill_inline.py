@@ -285,6 +285,20 @@ def test_say_full_sentence_matches_but_the_verb_alone_does_not(browser, live_ser
         ctx.close()
 
 
+def test_say_verb_in_the_wrong_place_gets_the_slot_hint(browser, live_server_url):
+    words = _SENTENCE.rstrip(".").split()
+    misplaced = "abrió " + " ".join(w for w in words if w.lower() != "abrió")
+    ctx, page, beacons = _open(browser, live_server_url, plan=[{"say": misplaced}], mode="say")
+    try:
+        _row(page, 0).locator(".fill-mic-btn").click()
+        _wait_status(page, 0, "Heard:")
+        assert "wrong place" in _row(page, 0).locator(".fill-speech-status").inner_text()
+        assert "say-done" not in (_row(page, 0).get_attribute("class") or "")
+        assert _count(beacons, "say_matched") == 0
+    finally:
+        ctx.close()
+
+
 def test_say_and_fill_are_mutually_exclusive(browser, live_server_url):
     ctx, page, _ = _open(browser, live_server_url, plan=[{"say": _SENTENCE}])
     try:
@@ -396,7 +410,7 @@ def test_toggling_fill_mode_off_aborts_listening(browser, live_server_url):
 def test_privacy_note_shows_until_first_use_then_never_again(browser, live_server_url):
     ctx, page, _ = _open(browser, live_server_url, plan=[{"silent": True}])
     try:
-        assert page.locator(".fill-speech-note").count() == 3
+        assert page.locator(".fill-speech-note").count() == 1
         assert "does not store it" in page.locator(".fill-speech-note").first.inner_text()
         _row(page, 0).locator(".fill-mic-btn").click()
         page.wait_for_function("document.querySelectorAll('.fill-speech-note').length === 0")

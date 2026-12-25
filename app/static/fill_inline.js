@@ -287,7 +287,7 @@
     });
     controls.appendChild(parts.mic);
     controls.appendChild(parts.status);
-    if (!speechNoteSeen()) controls.appendChild(el('span', 'fill-speech-note', t('board.speech_note')));
+    if (!speechNoteSeen() && !page.querySelector('.fill-speech-note')) controls.appendChild(el('span', 'fill-speech-note', t('board.speech_note')));
   }
 
   // Say mode: the whole sentence is shown; the learner reads it aloud (its own exercise, no typing).
@@ -308,7 +308,10 @@
     controls.dir = uiDirection();
     var parts = buildMic('board.say_mic', 'say_started', model, function (alternatives, status) {
       var top = alternatives[0].transcript;
-      var m = Speech.matchSentence(Grade, language, top, model.text, model.answer, model.alts);
+      var m = Speech.matchSentence(Grade, language, top, model.text, model.answer, model.alts, {
+        prefix: model.prefix,
+        suffix: model.suffix,
+      });
       if (m.result === 'correct' || m.result === 'accent') {
         model.sayDone = true;
         postOnce('say_matched');
@@ -318,15 +321,17 @@
         if (next) next.focus({ preventScroll: true });
         return;
       }
-      var extra = speechDebug ? '(' + Math.round(m.coverage * 100) + '% of the sentence)' : '';
-      status.textContent = heardText(alternatives, 'board.say_not_matched', extra);
+      var extra = speechDebug
+        ? '(' + Math.round(m.coverage * 100) + '% of the sentence; slot: ' + (m.slot || '-') + ')'
+        : '';
+      status.textContent = heardText(alternatives, m.misplaced ? 'board.say_wrong_slot' : 'board.say_not_matched', extra);
     });
     controls.appendChild(parts.mic);
     if (model.sayDone) {
       parts.status.textContent = t('board.say_matched');
     }
     controls.appendChild(parts.status);
-    if (!speechNoteSeen()) controls.appendChild(el('span', 'fill-speech-note', t('board.speech_note')));
+    if (!speechNoteSeen() && !page.querySelector('.fill-speech-note')) controls.appendChild(el('span', 'fill-speech-note', t('board.speech_note')));
     insertAfterSource(model, controls);
   }
 
@@ -764,6 +769,8 @@
   window.addEventListener('vb:progress-hydrated', refreshToken);
   setInterval(refreshToken, 50 * 60 * 1000);
 
+  // No recognizer in this browser: the Fill banner must not offer to say it.
+  if (banner && !speechAvailable() && t('board.fill_banner_type')) banner.textContent = t('board.fill_banner_type');
   if (sayToggle && speechAvailable()) {
     sayToggle.hidden = false;
     sayToggle.addEventListener('click', function () {

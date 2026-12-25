@@ -24,7 +24,7 @@ const grade = require(process.argv[2]);
 const speech = require(process.argv[3]);
 process.stdout.write(JSON.stringify(cases.map(function (c) {
   if (c.kind === 'word') return speech.matchWord(grade, c.lang, c.said, c.answer, c.alts || []);
-  return speech.matchSentence(grade, c.lang, c.said, c.sentence, c.answer, c.alts || []);
+  return speech.matchSentence(grade, c.lang, c.said, c.sentence, c.answer, c.alts || [], c.position);
 })));
 """
 
@@ -206,6 +206,74 @@ def test_match_sentence_without_a_tagged_form_uses_coverage_only():
     assert full["result"] == "correct"
     assert half["result"] == "correct"  # 4 of 6 words, over the 50% threshold
     assert none["result"] == "wrong"
+
+
+def _anchored(lang, said, sentence, answer, start, alts=None):
+    end = start + len(answer)
+    position = {"prefix": sentence[:start], "suffix": sentence[end:]}
+    return {
+        "kind": "sentence",
+        "lang": lang,
+        "said": said,
+        "sentence": sentence,
+        "answer": answer,
+        "alts": alts or [],
+        "position": position,
+    }
+
+
+ES = "Ayer mi hermano abrió la puerta de la casa."
+
+
+def test_anchored_slot_accepts_the_form_in_place_and_tolerates_a_pronoun_or_dropped_neighbour():
+    start = ES.index("abrió")
+    cases = [
+        _anchored("es", "ayer mi hermano abrió la puerta de la casa", ES, "abrió", start),
+        _anchored("es", "ayer mi hermano él abrió la puerta de la casa", ES, "abrió", start),
+        _anchored("es", "ayer hermano abrió la puerta de la casa", ES, "abrió", start),
+        _anchored("es", "ayer mi hermano abrió puerta de la casa", ES, "abrió", start),
+    ]
+    assert [r["result"] for r in _matches(cases)] == ["correct"] * 4
+
+
+def test_anchored_slot_rejects_the_form_said_in_the_wrong_place():
+    start = ES.index("abrió")
+    wrong = _anchored("es", "abrió ayer mi hermano la puerta de la casa", ES, "abrió", start)
+    (got,) = _matches([wrong])
+    assert got["result"] == "wrong"
+    assert got["misplaced"] is True
+    # Without a position the old, looser rule still passes it.
+    loose = dict(wrong)
+    del loose["position"]
+    assert _matches([loose])[0]["result"] == "correct"
+
+
+def test_anchored_slot_still_needs_half_the_sentence_and_the_form():
+    start = ES.index("abrió")
+    low = _anchored("es", "abrió", ES, "abrió", start)
+    other = _anchored("es", "ayer mi hermano cerró la puerta de la casa", ES, "abrió", start)
+    got_low, got_other = _matches([low, other])
+    assert got_low["result"] == "wrong" and not got_low["misplaced"]
+    assert got_other["result"] == "wrong" and not got_other["misplaced"]
+
+
+def test_anchored_slot_handles_a_form_inside_a_token_and_a_form_at_the_edges():
+    fr = "J'ai mangé une pomme."
+    start = fr.index("ai")
+    inside = _anchored("fr", "j'ai mangé une pomme", fr, "ai", start)
+    first = "Parlo con mia madre ogni giorno."
+    edge = _anchored("it", "parlo con mia madre ogni giorno", first, "Parlo", 0)
+    last = "Mia madre ogni giorno parlo."
+    tail = _anchored("it", "mia madre ogni giorno parlo", last, "parlo", last.index("parlo"))
+    assert [r["result"] for r in _matches([inside, edge, tail])] == ["correct"] * 3
+
+
+def test_anchored_slot_hebrew_prefix_attached_to_the_form():
+    he = "הוא וְהָלַךְ הביתה מהר."
+    start = he.index("הָלַךְ")
+    case = _anchored("he", "הוא והלך הביתה מהר", he, "הָלַךְ", start)
+    (got,) = _matches([case])
+    assert got["result"] in ("correct", "accent")
 
 
 # ---- listen() -------------------------------------------------------------------------------

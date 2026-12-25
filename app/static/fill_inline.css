@@ -317,3 +317,25 @@
 .say-target--done::after {
   content: " \2713";
 }
+
+/* Fill | Say sentences as one joined control instead of two loose buttons. */
+.mode-seg {
+  display: inline-flex;
+}
+.mode-seg .fill-toggle-btn {
+  border-radius: 0;
+}
+.mode-seg .fill-toggle-btn:first-child {
+  border-start-start-radius: 999px;
+  border-end-start-radius: 999px;
+}
+.mode-seg .fill-toggle-btn:last-child {
+  border-start-end-radius: 999px;
+  border-end-end-radius: 999px;
+}
+.mode-seg .fill-toggle-btn + .fill-toggle-btn {
+  border-inline-start-width: 0;
+}
+#fill-toggle-wrap .help-hint-panel {
+  white-space: pre-line;
+}
