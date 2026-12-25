@@ -103,7 +103,7 @@ def _open(browser, base, *, plan=None, stub=True, mode="fill"):
     page.wait_for_selector("#fill-toggle:not([hidden])")
     page.wait_for_function("window.VerbBoardAuth && typeof window.VerbBoardAuth.ready === 'function'")
     if mode == "say":
-        page.wait_for_selector(".say-controls")
+        page.wait_for_selector(".say-mic")
     elif mode == "fill":
         page.wait_for_selector(".fill-inline-input")
     return ctx, page, beacons
@@ -247,7 +247,7 @@ def test_say_toggle_visible_with_recognizer_and_wired(browser, live_server_url):
         toggle.click()
         assert toggle.get_attribute("aria-pressed") == "true"
         assert page.locator("#say-banner").is_visible()
-        assert page.locator(".say-controls").count() == 4  # every example, tagged or not
+        assert page.locator(".say-mic").count() == 4  # every example, tagged or not
         assert _row(page, 0).locator("mark.say-target").inner_text() == "abrió"
         assert "Read the sentence aloud" in _row(page, 0).locator(".fill-mic-btn").get_attribute("aria-label")
     finally:
@@ -319,7 +319,7 @@ def test_say_and_fill_are_mutually_exclusive(browser, live_server_url):
         assert page.locator("#say-toggle").get_attribute("aria-pressed") == "false"
         assert page.locator("#fill-toggle").get_attribute("aria-pressed") == "true"
         assert page.locator("#say-banner").is_hidden() and page.locator("#fill-banner").is_visible()
-        assert page.locator(".say-controls").count() == 0
+        assert page.locator(".say-mic").count() == 0
         assert "mode=fill" in page.url and "mode=say" not in page.url
         assert page.locator("form.voice-control input[name=mode]").get_attribute("value") == "fill"
         assert page.locator(".fill-inline-input").count() == 2
@@ -352,7 +352,7 @@ def test_no_say_toggle_when_the_browser_has_no_recognizer(browser, live_server_u
         page.goto(page.url.replace("mode=fill", "mode=say"))
         page.wait_for_selector("#fill-toggle:not([hidden])")
         page.wait_for_timeout(300)
-        assert page.locator(".say-controls").count() == 0
+        assert page.locator(".say-mic").count() == 0
         assert page.locator("#say-banner").is_hidden()
     finally:
         ctx.close()
@@ -407,17 +407,29 @@ def test_toggling_fill_mode_off_aborts_listening(browser, live_server_url):
         ctx.close()
 
 
-def test_privacy_note_shows_until_first_use_then_never_again(browser, live_server_url):
+def test_privacy_note_is_one_static_line_in_each_banner(browser, live_server_url):
     ctx, page, _ = _open(browser, live_server_url, plan=[{"silent": True}])
     try:
-        assert page.locator(".fill-speech-note").count() == 1
-        assert "does not store it" in page.locator(".fill-speech-note").first.inner_text()
-        _row(page, 0).locator(".fill-mic-btn").click()
-        page.wait_for_function("document.querySelectorAll('.fill-speech-note').length === 0")
-        assert page.evaluate("localStorage.getItem('speech_note_seen')") == "1"
-        page.reload()
-        page.wait_for_selector(".fill-mic-btn")
-        assert page.locator(".fill-speech-note").count() == 0
+        assert page.locator(".fill-speech-note").count() == 0  # no per-row note any more
+        assert page.locator("#fill-banner .speech-note").is_visible()
+        assert "does not store it" in page.locator("#fill-banner .speech-note").inner_text()
+        page.click("#say-toggle")
+        assert "does not store it" in page.locator("#say-banner .speech-note").inner_text()
+        # In Say mode the mic sits in the audio cell, after play and the snail.
+        cell = page.locator("tr.say-row").first.locator("td:last-child")
+        assert cell.locator(".say-mic").count() == 1
+        kinds = cell.evaluate("c => Array.from(c.children).map(n => n.className)")
+        assert kinds.index("slow-btn") < kinds.index(next(k for k in kinds if "say-mic" in k))
+    finally:
+        ctx.close()
+
+
+def test_say_mic_is_removed_from_the_audio_cell_when_say_turns_off(browser, live_server_url):
+    ctx, page, _ = _open(browser, live_server_url, plan=[{"silent": True}], mode="say")
+    try:
+        assert page.locator(".say-mic").count() == 4
+        page.click("#say-toggle")  # off
+        page.wait_for_function("document.querySelectorAll('.say-mic').length === 0")
     finally:
         ctx.close()
 

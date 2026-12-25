@@ -97,6 +97,10 @@
     Array.prototype.slice.call(cell.querySelectorAll('.fill-controls, .fill-feedback')).forEach(function (n) {
       n.remove();
     });
+    // Say mode mounts its mic in the audio cell, next to the play button.
+    if (model.audioCell) {
+      Array.prototype.slice.call(model.audioCell.querySelectorAll('.say-mic')).forEach(function (n) { n.remove(); });
+    }
   }
 
   function showPlain(model) {
@@ -193,15 +197,6 @@
     postEvent(event);
   }
 
-  function speechNoteSeen() {
-    try { return window.localStorage.getItem('speech_note_seen') === '1'; } catch (_) { return false; }
-  }
-
-  function markSpeechNoteSeen() {
-    try { window.localStorage.setItem('speech_note_seen', '1'); } catch (_) {}
-    Array.prototype.slice.call(page.querySelectorAll('.fill-speech-note')).forEach(function (n) { n.remove(); });
-  }
-
   // Permission denied or the language is not supported here: no row should keep offering the mic.
   function disableSpeech(messageKey) {
     speechDisabled = true;
@@ -239,7 +234,6 @@
         Speech.stop();
         return;
       }
-      markSpeechNoteSeen();
       postOnce(startedEvent);
       mic.classList.add('is-listening');
       mic.setAttribute('aria-pressed', 'true');
@@ -287,7 +281,6 @@
     });
     controls.appendChild(parts.mic);
     controls.appendChild(parts.status);
-    if (!speechNoteSeen() && !page.querySelector('.fill-speech-note')) controls.appendChild(el('span', 'fill-speech-note', t('board.speech_note')));
   }
 
   // Say mode: the whole sentence is shown; the learner reads it aloud (its own exercise, no typing).
@@ -326,12 +319,17 @@
         : '';
       status.textContent = heardText(alternatives, m.misplaced ? 'board.say_wrong_slot' : 'board.say_not_matched', extra);
     });
-    controls.appendChild(parts.mic);
+    // The mic sits beside the row's audio buttons (listen, then say it); the status stays under the sentence.
+    if (model.audioCell) {
+      parts.mic.classList.add('say-mic');
+      model.audioCell.appendChild(parts.mic);
+    } else {
+      controls.appendChild(parts.mic);
+    }
     if (model.sayDone) {
       parts.status.textContent = t('board.say_matched');
     }
     controls.appendChild(parts.status);
-    if (!speechNoteSeen() && !page.querySelector('.fill-speech-note')) controls.appendChild(el('span', 'fill-speech-note', t('board.speech_note')));
     insertAfterSource(model, controls);
   }
 
@@ -770,6 +768,9 @@
   setInterval(refreshToken, 50 * 60 * 1000);
 
   // No recognizer in this browser: the Fill banner must not offer to say it.
+  if (speechAvailable()) {
+    Array.prototype.slice.call(page.querySelectorAll('.speech-note')).forEach(function (n) { n.hidden = false; });
+  }
   if (banner && !speechAvailable() && t('board.fill_banner_type')) banner.textContent = t('board.fill_banner_type');
   if (sayToggle && speechAvailable()) {
     sayToggle.hidden = false;

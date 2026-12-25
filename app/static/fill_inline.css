@@ -298,8 +298,7 @@
 .say-controls {
   align-items: center;
 }
-.fill-speech-status,
-.fill-speech-note {
+.fill-speech-status {
   flex-basis: 100%;
   font-size: 0.85rem;
   color: #475569;
@@ -338,4 +337,15 @@
 }
 #fill-toggle-wrap .help-hint-panel {
   white-space: pre-line;
+}
+
+/* Say mode: the mic joins play/slow/flag in the audio cell; on a narrow screen the cell may wrap. */
+.say-mic {
+  vertical-align: middle;
+}
+@media (max-width: 639px) {
+  .examples-table tr.say-row td:last-child {
+    white-space: normal;
+    max-width: 128px;
+  }
 }

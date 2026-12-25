@@ -156,8 +156,8 @@ def test_learn_shows_issue_icon_and_hides_report_flag_only_for_confirmed(client:
     html = client.get(LEARN).text
     assert html.count("audio-issue-btn") >= 1
     assert "Known audio issue" in html and "Read it instead of listening" in html
-    # The flagged example row lost its report flag; the other clips on the board keep theirs.
-    assert html.count("class='audio-report-btn'") == flags_before - 1
+    # Example rows never carry a report flag; the form rows keep theirs, and the confirmed notice still shows.
+    assert html.count("class='audio-report-btn'") == flags_before
     assert html.count("class='audio-report-btn'") >= 1
 
     # Both voices show the same flag (it is per form).

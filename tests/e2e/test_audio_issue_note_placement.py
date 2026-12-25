@@ -23,13 +23,14 @@ def test_note_box_lies_inside_viewport(page, live_server_url, ui_language, row):
     page.set_viewport_size({"width": 375, "height": 700})
     page.goto(f"{live_server_url}/learn?language=es&verb_id=es_hablar&ui_language={ui_language}")
     page.wait_for_load_state("domcontentloaded")
-    selector = ".conj-form .audio-report-btn" if row == "last_form" else ".examples-table .audio-report-btn"
+    selector = ".conj-form .audio-report-btn" if row == "last_form" else ".examples-table .slow-btn"
     swapped = page.evaluate(
         """([sel, html]) => {
             const buttons = document.querySelectorAll(sel);
             const btn = buttons[buttons.length - 1];
             if (!btn) return false;
-            btn.outerHTML = html;
+            if (btn.classList.contains('slow-btn')) btn.insertAdjacentHTML('afterend', html);
+            else btn.outerHTML = html;
             return true;
         }""",
         [selector, _TRIGGER],

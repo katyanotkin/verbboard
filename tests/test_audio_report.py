@@ -210,7 +210,7 @@ def test_learn_page_renders_report_buttons_and_popover(client: TestClient, seede
     html = client.get("/learn?language=es&verb_id=es_hablar&ui_language=ru").text
 
     assert "audio-report-btn" in html
-    assert html.count("class='audio-report-btn'") >= 2  # a form row and the example row
+    assert html.count("class='audio-report-btn'") >= 2  # form rows only: examples carry no flag
     assert 'id="audio-report-pop"' in html
     assert "Сообщить о проблеме с этим аудио" in html  # popover heading, ru
     assert "/static/audio_report.js" in html

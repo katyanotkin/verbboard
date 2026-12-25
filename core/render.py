@@ -162,6 +162,11 @@ def render_board_html(
     def clip_flag_html(form_key: str) -> str:
         return issue_button_html if form_key in confirmed_keys else report_button_html
 
+    def example_flag_html(form_key: str) -> str:
+        # Example sentences carry no report flag (owner decision: the form-row flag is enough until
+        # demand shows otherwise); a confirmed known issue still shows its notice.
+        return issue_button_html if form_key in confirmed_keys else ""
+
     sections_html = []
     for section_index, section in enumerate(board.sections, start=1):
         rows = []
@@ -369,7 +374,7 @@ def render_board_html(
             f'audio.pause(); audio.currentTime=0; audio.playbackRate=0.65; audio.play()">'
             f"<img src='/static/snail.svg' class='slow-icon' />"
             f"</button>"
-            f"{clip_flag_html(hashed_key)}"
+            f"{example_flag_html(hashed_key)}"
             "</td>"
             "</tr>"
         )
@@ -525,7 +530,9 @@ def render_board_html(
 
     say_toggle_html = ""
     say_banner_html = ""
+    speech_note_html = ""
     if speech_on:
+        speech_note_html = f"<span class='speech-note' hidden> {escape(ui.get('board.speech_note', 'Your browser sends the audio to its speech service. VerbBoard does not store it.'))}</span>"
         say_toggle_html = (
             f"<button type='button' id='say-toggle' class='btn-secondary fill-toggle-btn' "
             f"aria-pressed='false' hidden>{SAY_TOGGLE_ICON}"
@@ -533,7 +540,7 @@ def render_board_html(
         )
         say_banner_html = (
             f"<p id='say-banner' class='fill-banner' hidden>"
-            f"{escape(ui.get('board.say_banner', 'Say the whole sentence, with the verb in its place.'))}</p>"
+            f"{escape(ui.get('board.say_banner', 'Say the whole sentence, with the verb in its place.'))}{speech_note_html}</p>"
         )
     if fill_inline_on:
         fill_help = escape(ui.get("help.fill", "Type the missing verb form in each example."))
@@ -558,7 +565,7 @@ def render_board_html(
             f"</span>"
         )
         fill_banner_html = (
-            f"<p id='fill-banner' class='fill-banner' hidden>{escape(fill_banner_text)}</p>"
+            f"<p id='fill-banner' class='fill-banner' hidden>{escape(fill_banner_text)}{speech_note_html}</p>"
         ) + say_banner_html
     else:
         fill_toggle_html = ""
