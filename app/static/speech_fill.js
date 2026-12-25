@@ -98,6 +98,8 @@
       }
     }
     var coverage = coverageOf(grade, language, heardWords, tokens(grade, language, sentence));
+    // A sentence with no tagged verb form (answer ''): only the share of the sentence heard counts.
+    if (!answer) return { result: coverage >= MIN_SENTENCE_COVERAGE ? 'correct' : 'wrong', coverage: coverage };
     return { result: coverage >= MIN_SENTENCE_COVERAGE ? form : 'wrong', coverage: coverage };
   }
 

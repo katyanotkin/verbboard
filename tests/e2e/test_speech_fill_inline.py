@@ -247,7 +247,7 @@ def test_say_toggle_visible_with_recognizer_and_wired(browser, live_server_url):
         toggle.click()
         assert toggle.get_attribute("aria-pressed") == "true"
         assert page.locator("#say-banner").is_visible()
-        assert page.locator(".say-controls").count() == 3
+        assert page.locator(".say-controls").count() == 4  # every example, tagged or not
         assert _row(page, 0).locator("mark.say-target").inner_text() == "abrió"
         assert "Read the sentence aloud" in _row(page, 0).locator(".fill-mic-btn").get_attribute("aria-label")
     finally:
@@ -404,5 +404,28 @@ def test_privacy_note_shows_until_first_use_then_never_again(browser, live_serve
         page.reload()
         page.wait_for_selector(".fill-mic-btn")
         assert page.locator(".fill-speech-note").count() == 0
+    finally:
+        ctx.close()
+
+
+def test_say_mode_covers_an_example_without_a_tagged_form(browser, live_server_url):
+    ctx, page, beacons = _open(
+        browser, live_server_url, plan=[{"say": "una"}, {"say": "Una frase sin etiqueta"}], mode="say"
+    )
+    try:
+        untagged = page.locator("tr[data-example-index='1']")
+        assert "fill-row" not in (untagged.get_attribute("class") or "")
+        assert untagged.locator(".fill-mic-btn").is_visible()
+        assert untagged.locator("mark").count() == 0  # no verb form to mark
+        untagged.locator(".fill-mic-btn").click()
+        page.wait_for_function("document.querySelector('tr.say-row .fill-speech-status').textContent.includes('Heard')")
+        assert "say-done" not in untagged.get_attribute("class")
+        untagged.locator(".fill-mic-btn").click()
+        untagged.locator(".fill-speech-status").get_by_text("Matched").wait_for()
+        assert "say-done" in untagged.get_attribute("class")
+        # Leaving Say mode restores the plain sentence on that row.
+        page.locator("#say-toggle").click()
+        assert untagged.locator(".fill-controls").count() == 0
+        assert untagged.locator(".example-src").inner_text() == "Una frase sin etiqueta."
     finally:
         ctx.close()

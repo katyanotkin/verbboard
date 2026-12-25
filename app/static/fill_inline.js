@@ -156,6 +156,27 @@
   var sayBanner = document.getElementById('say-banner');
   var sayActive = false;
 
+  // Say sentences covers EVERY example, tagged or not: an untagged one has no verb form to check,
+  // only how much of the sentence was heard (answer '').
+  var sayModels = Array.prototype.slice.call(page.querySelectorAll('tr[data-example-index]')).map(function (row) {
+    var known = models.filter(function (m) { return m.row === row; })[0];
+    if (known) return known;
+    var source = row.querySelector('.example-src');
+    if (!source) return null;
+    var text = source.textContent;
+    return {
+      row: row, source: source, text: text, prefix: text, answer: '', suffix: '', alts: [],
+      label: text.slice(0, 40), lemma: '', audioCell: row.querySelector('td:last-child'), untagged: true,
+    };
+  }).filter(Boolean);
+
+  function leaveSayRows() {
+    sayModels.forEach(function (m) {
+      m.row.classList.remove('say-row', 'say-done');
+      if (m.untagged) showPlain(m);
+    });
+  }
+
   function speechAvailable() {
     return (
       toggle.dataset.speech === '1' &&
@@ -275,9 +296,13 @@
     if (model.audioCell) model.audioCell.inert = false;
     model.source.textContent = '';
     model.source.appendChild(document.createTextNode(model.prefix));
-    model.source.appendChild(el('mark', 'say-target' + (model.sayDone ? ' say-target--done' : ''), model.answer));
+    if (model.answer) {
+      model.source.appendChild(el('mark', 'say-target' + (model.sayDone ? ' say-target--done' : ''), model.answer));
+    }
     model.source.appendChild(document.createTextNode(model.suffix));
+    model.row.classList.add('say-row');
     model.row.classList.toggle('say-done', !!model.sayDone);
+    if (!model.answer && model.sayDone) model.source.appendChild(el('span', 'say-check', ' \u2713'));
 
     var controls = el('div', 'fill-controls say-controls');
     controls.dir = uiDirection();
@@ -289,7 +314,7 @@
         postOnce('say_matched');
         showSay(model);
         // showSay rebuilt this row (its status now reads "Matched", a live region): keep focus on a mic.
-        var next = page.querySelector('.fill-row:not(.say-done) .fill-mic-btn') || model.row.querySelector('.fill-mic-btn');
+        var next = page.querySelector('tr.say-row:not(.say-done) .fill-mic-btn') || model.row.querySelector('.fill-mic-btn');
         if (next) next.focus({ preventScroll: true });
         return;
       }
@@ -541,11 +566,16 @@
       if (testCard) testCard.hidden = true;
     }
     if (Speech) Speech.abort();
-    models.forEach(render);
+    if (sayActive) {
+      sayModels.forEach(showSay);
+    } else {
+      leaveSayRows();
+      models.forEach(render);
+    }
     syncVoiceForm();
     if (updateUrl) writeModeToUrl();
     if (sayActive && updateUrl) {
-      var first = page.querySelector('.fill-row:not(.say-done) .fill-mic-btn');
+      var first = page.querySelector('tr.say-row:not(.say-done) .fill-mic-btn');
       if (first) first.focus({ preventScroll: true });
     }
   }
@@ -559,6 +589,7 @@
       if (sayToggle) sayToggle.setAttribute('aria-pressed', 'false');
       if (sayBanner) sayBanner.hidden = true;
       if (Speech) Speech.abort();
+      leaveSayRows();
     }
     active = next;
     page.classList.toggle('fill-mode', active);

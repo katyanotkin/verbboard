@@ -195,6 +195,19 @@ def test_match_sentence_empty_transcript():
     assert got == {"result": "empty", "coverage": 0}
 
 
+def test_match_sentence_without_a_tagged_form_uses_coverage_only():
+    sentence = "Non so cosa dire in questa situazione"
+    cases = [
+        _sentence("it", "non so cosa dire in questa situazione", sentence, ""),
+        _sentence("it", "non so cosa dire", sentence, ""),
+        _sentence("it", "buongiorno a tutti", sentence, ""),
+    ]
+    full, half, none = _matches(cases)
+    assert full["result"] == "correct"
+    assert half["result"] == "correct"  # 4 of 6 words, over the 50% threshold
+    assert none["result"] == "wrong"
+
+
 # ---- listen() -------------------------------------------------------------------------------
 
 
